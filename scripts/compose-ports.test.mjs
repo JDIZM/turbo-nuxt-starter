@@ -38,6 +38,13 @@ for (const file of ["docker-compose.yml", "docker-compose.dev.yml"]) {
     assert.equal(services.nuxt.environment.NUXT_PUBLIC_API_BASE, "http://localhost:13002")
     assert.ok(services.api.environment.CORS_ORIGIN.split(",").includes("http://localhost:13001"))
   })
+  test(`${file} links the dashboard to the published docs and Storybook ports`, () => {
+    const { nuxt, docus, storybook } = render(file, { DOCS_PORT: "14003", STORYBOOK_PORT: "16006" })
+    assert.equal(docus.ports[0].published, "14003")
+    assert.equal(nuxt.environment.NUXT_PUBLIC_DOCS_URL, "http://localhost:14003")
+    assert.equal(storybook.ports[0].published, "16006")
+    assert.equal(nuxt.environment.NUXT_PUBLIC_STORYBOOK_URL, "http://localhost:16006")
+  })
   test(`${file} keeps explicit origins for a reverse proxy`, () => {
     const custom = render(file, {
       ...ports,

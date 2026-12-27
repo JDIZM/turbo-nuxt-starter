@@ -634,6 +634,8 @@ If you omit both settings, Compose derives them from the host ports.
 
 Inside Compose, Nuxt uses `NUXT_API_BASE` (default `http://api:3002`) for server requests.
 If you use another API, configure both addresses to reach the same service.
+Dashboard links follow `DOCS_PORT` and `STORYBOOK_PORT`. Development Compose also
+accepts the older `DOCUS_PORT` setting, which takes precedence over `DOCS_PORT`.
 The production Express server offers `/health` and disables Swagger.
 Run `node --test scripts/compose-ports.test.mjs` to check the mappings with Docker Compose.
 

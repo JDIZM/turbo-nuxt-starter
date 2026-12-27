@@ -51,6 +51,8 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=3001
+      - NUXT_PUBLIC_DOCS_URL=http://localhost:${DOCUS_PORT:-${DOCS_PORT:-3003}}
+      - NUXT_PUBLIC_STORYBOOK_URL=http://localhost:${STORYBOOK_PORT:-6006}
       - NUXT_API_BASE=${NUXT_API_BASE:-http://api:3002}
       - NUXT_PUBLIC_API_BASE=${NUXT_PUBLIC_API_BASE:-http://localhost:${API_PORT:-3002}}
     volumes:
@@ -71,7 +73,7 @@ services:
       target: dev
     container_name: turbo-docus-dev
     ports:
-      - "${DOCUS_PORT:-3003}:3003"
+      - "${DOCUS_PORT:-${DOCS_PORT:-3003}}:3003"
     environment:
       - NODE_ENV=development
       - PORT=3003

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Header, Footer } from "ui"
 
+const config = useRuntimeConfig()
+
 const navigationItems = [
   { label: "Dashboard", href: "/", active: true },
   { label: "About", href: "/about", active: false },
@@ -12,7 +14,7 @@ const footerSections = [
     links: [
       { label: "Features", href: "#features" },
       { label: "Pricing", href: "#pricing" },
-      { label: "Documentation", href: "/docs" },
+      { label: "Documentation", href: config.public.docsUrl },
     ],
   },
   {
@@ -27,7 +29,7 @@ const footerSections = [
     title: "Resources",
     links: [
       { label: "Help Center", href: "#help" },
-      { label: "API Reference", href: "http://localhost:3002/docs" },
+      { label: "API Health", href: `${config.public.apiBase}/health` },
       { label: "Status", href: "#status" },
     ],
   },

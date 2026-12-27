@@ -14,7 +14,7 @@ const { data, pending, error, refresh } = await useApi<HealthData>("/health", {
   key: "dashboard-health",
 })
 
-const apiBase = useRuntimeConfig().public.apiBase
+const { apiBase, docsUrl, storybookUrl } = useRuntimeConfig().public
 // Express serves Swagger only outside production.
 const hasDocs = computed(() => !!data.value && data.value.data.environment !== "production")
 const apiLink = computed(() => `${apiBase}${hasDocs.value ? "/docs" : "/health"}`)
@@ -162,7 +162,7 @@ useHead({
       <h2 class="text-xl font-semibold text-gray-900">Quick Actions</h2>
       <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <a
-          href="http://localhost:3003"
+          :href="docsUrl"
           target="_blank"
           class="block rounded-lg border border-gray-200 bg-white p-4 transition-shadow hover:shadow-md"
         >
@@ -180,7 +180,7 @@ useHead({
           </p>
         </a>
         <a
-          href="http://localhost:6006"
+          :href="storybookUrl"
           target="_blank"
           class="block rounded-lg border border-gray-200 bg-white p-4 transition-shadow hover:shadow-md"
         >
