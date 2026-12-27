@@ -9,7 +9,15 @@ interface HealthData {
 }
 
 // Fetch API health status
-const { data, pending, error, refresh } = await useApi<HealthData>("/health")
+const { data, pending, error, refresh } = await useApi<HealthData>("/health", {
+  // The server and browser can reach the same API through different addresses.
+  key: "dashboard-health",
+})
+
+const apiBase = useRuntimeConfig().public.apiBase
+// Express serves Swagger only outside production.
+const hasDocs = computed(() => !!data.value && data.value.data.environment !== "production")
+const apiLink = computed(() => `${apiBase}${hasDocs.value ? "/docs" : "/health"}`)
 
 // Computed properties for display
 const statusColor = computed(() => {
@@ -90,7 +98,7 @@ useHead({
         </div>
         <div v-if="!pending && data" class="mt-4 text-xs text-gray-500">
           <p>Environment: {{ data.data.environment }}</p>
-          <p>Last check: {{ new Date(data.data.timestamp).toLocaleTimeString() }}</p>
+          <p>Last check: <NuxtTime :datetime="data.data.timestamp" time-style="medium" /></p>
         </div>
         <div v-if="error" class="mt-4">
           <p class="text-sm text-red-600">{{ error.message || "Failed to connect to API" }}</p>
@@ -108,17 +116,17 @@ useHead({
         <div>
           <p class="text-sm font-medium text-gray-600">API Endpoint</p>
           <p class="mt-2 break-all font-mono text-sm text-gray-900">
-            {{ useRuntimeConfig().public.apiBase }}
+            {{ apiBase }}
           </p>
         </div>
         <div class="mt-4">
           <a
-            :href="`${useRuntimeConfig().public.apiBase}/docs`"
+            :href="apiLink"
             target="_blank"
             rel="noopener noreferrer"
             class="text-primary-600 hover:text-primary-700 text-sm font-medium"
           >
-            View API Documentation →
+            {{ hasDocs ? "View API Documentation" : "Check API Health" }} →
           </a>
         </div>
       </Card>
@@ -162,12 +170,14 @@ useHead({
           <p class="mt-1 text-sm text-gray-600">Browse the docs</p>
         </a>
         <a
-          href="http://localhost:3002/docs"
+          :href="apiLink"
           target="_blank"
           class="block rounded-lg border border-gray-200 bg-white p-4 transition-shadow hover:shadow-md"
         >
-          <h3 class="font-medium text-gray-900">API Reference</h3>
-          <p class="mt-1 text-sm text-gray-600">Explore endpoints</p>
+          <h3 class="font-medium text-gray-900">{{ hasDocs ? "API Reference" : "API Health" }}</h3>
+          <p class="mt-1 text-sm text-gray-600">
+            {{ hasDocs ? "Explore endpoints" : "Check service status" }}
+          </p>
         </a>
         <a
           href="http://localhost:6006"

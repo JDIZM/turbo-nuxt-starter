@@ -14,6 +14,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   runtimeConfig: {
     // Private keys are only available on the server
+    apiBase: "",
     apiSecret: process.env.NUXT_API_SECRET,
     // Public keys that are exposed to the client
     public: {

@@ -17,7 +17,7 @@ export function useApi<T>(endpoint: string, options: UseFetchOptions<ApiResponse
   const config = useRuntimeConfig()
 
   return useFetch<ApiResponse<T>>(endpoint, {
-    baseURL: config.public.apiBase,
+    baseURL: (import.meta.server && config.apiBase) || config.public.apiBase,
     ...options,
     onRequest({ options: reqOptions }) {
       // Add auth token if available
@@ -68,7 +68,7 @@ export function useServerApi<T>(endpoint: string, options: UseFetchOptions<ApiRe
   const config = useRuntimeConfig()
 
   return useFetch<ApiResponse<T>>(endpoint, {
-    baseURL: config.public.apiBase,
+    baseURL: (import.meta.server && config.apiBase) || config.public.apiBase,
     ...options,
     headers: {
       ...(options.headers as Record<string, string>),

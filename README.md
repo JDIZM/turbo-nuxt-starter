@@ -1,6 +1,17 @@
 # Turbo Nuxt Starter - Turborepo + Nuxt 4 + Vue 3 Monorepo
 
-A production-ready **Turborepo monorepo starter** template for building modern full-stack applications with **Nuxt 4**, **Vue 3**, Express/Nitro APIs, and PostgreSQL. Perfect for developers looking for a comprehensive **TypeScript monorepo** with component libraries, documentation, and production-grade infrastructure.
+This TypeScript workspace pairs Nuxt 4 and Vue 3 with Express, PostgreSQL and Supabase.
+It also includes a separate Nitro API, Storybook, Vite and Docus.
+
+```text
+Browser ──► Nuxt dashboard ──► Express API ──► PostgreSQL via Drizzle
+   │                               │
+   └──────► Express API            └────────► Supabase Auth
+            (browser retry)
+```
+
+The dashboard checks Express during server rendering. A retry runs in the browser.
+Nitro exposes a separate API and has its own response format.
 
 ## 🚀 Features
 
@@ -26,7 +37,7 @@ A production-ready **Turborepo monorepo starter** template for building modern f
 - **PostgreSQL + Drizzle ORM** - Type-safe database with migrations and seed data
 - **Zod Validation** - Runtime schema validation with auto-generated TypeScript types
 
-### Production-Ready Infrastructure
+### Infrastructure
 
 - **Docker Support** - Multi-stage builds with BuildKit caching and turbo prune
 - **GCP Cloud Run** - Terraform infrastructure with Workload Identity Federation
@@ -342,7 +353,7 @@ pnpm build
 
 ### Dual Server Architecture
 
-This monorepo provides **two production-ready API server options**:
+This monorepo provides **two API server options**:
 
 | Feature        | Express (Port 3002)              | Nitro (Port 3004)                 |
 | -------------- | -------------------------------- | --------------------------------- |
@@ -612,6 +623,19 @@ SUPABASE_AUTH_JWT_SECRET=your-jwt-secret
 ```
 
 **Note**: `DATABASE_URL` is the connection string used by application code. Individual `POSTGRES_*` vars configure the PostgreSQL container in `docker-compose.db.yml`.
+
+### Custom Docker ports
+
+Compose publishes host ports while the apps keep their internal ports. For example,
+set `API_PORT=13002` and `NUXT_PORT=13001` to open the dashboard on
+`http://localhost:13001`. In a copied `.env`, update `NUXT_PUBLIC_API_BASE` to
+`http://localhost:13002` and include `http://localhost:13001` in `CORS_ORIGIN`.
+If you omit both settings, Compose derives them from the host ports.
+
+Inside Compose, Nuxt uses `NUXT_API_BASE` (default `http://api:3002`) for server requests.
+If you use another API, configure both addresses to reach the same service.
+The production Express server offers `/health` and disables Swagger.
+Run `node --test scripts/compose-ports.test.mjs` to check the mappings with Docker Compose.
 
 ### Docker Networking
 
@@ -916,25 +940,30 @@ The rebuild command will compile the module correctly for your environment.
 
 ## Deployment
 
-This monorepo includes complete infrastructure for deploying to **GCP Cloud Run**.
+The Cloud Run configuration targets Express, Nuxt and Docus. This is a deployment
+guide for a project you control. A hosted deployment has not been verified here.
 
-### Quick Deployment
+1. Follow the [infrastructure guide](infra/README.md) for authentication and state setup.
+   Replace the example bucket in [versions.tf](infra/terraform/versions.tf) with your own
+   before running Terraform. Check the project, region and repository name.
+2. The [registry](infra/terraform/main.tf) must exist before the first image push.
+   On a new project, initialise Terraform in `infra/terraform` and review a bootstrap plan
+   for `google_artifact_registry_repository.containers` and its API dependencies.
+   Provision those resources before the image steps in the guide.
+3. From the repository root, build and push all three images using the guide.
+   Review the full Terraform plan before applying it. Configure the database and
+   Supabase settings and check the deployed API at `/health` before connecting Nuxt.
+4. Configure the workflow secrets below before using GitHub Actions. The
+   [deployment workflow](.github/workflows/deploy.yml) can deploy changed services
+   on pushes to main or selected services on manual dispatch.
 
-```bash
-# 1. Configure Terraform
-cd infra/terraform
-cp terraform.tfvars.example terraform.tfvars
-# Edit terraform.tfvars with your GCP project ID
+### Monthly cost
 
-# 2. Apply infrastructure
-terraform init
-terraform apply
-
-# 3. Push images
-gcloud auth configure-docker europe-west1-docker.pkg.dev
-docker build -f apps/api/Dockerfile -t europe-west1-docker.pkg.dev/PROJECT/turbo-repo/api:latest .
-docker push europe-west1-docker.pkg.dev/PROJECT/turbo-repo/api:latest
-```
+Running only local containers and local Supabase uses no paid cloud resources.
+For a hosted estimate, use the [Google Cloud calculator](https://cloud.google.com/products/calculator)
+for the three services, image storage, logs and network traffic. Include the
+[Supabase plan](https://supabase.com/pricing) for the database and authentication.
+No monthly hosted bill has been measured for this starter.
 
 ### What's Included
 
