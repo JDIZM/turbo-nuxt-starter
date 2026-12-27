@@ -62,8 +62,8 @@ pnpm lint:check        # no auto-fix (CI)
 pnpm format            # prettier --write at root
 pnpm typecheck         # turbo run typecheck
 pnpm test:unit         # all vitest suites
-pnpm setup             # ./scripts/dev-setup.sh
-pnpm docker:dev        # full dev stack (app + db) via compose
+pnpm run setup         # ./scripts/dev-setup.sh
+pnpm docker:dev        # app containers (database separate)
 pnpm docker:db         # just Postgres
 ```
 

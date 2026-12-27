@@ -83,8 +83,8 @@ PostgreSQL + Drizzle ORM setup with migrations, seeds, and type-safe queries. Su
 
 ### Prerequisites
 
-- \*\*Node.js 22+ (LTS) - [Download](https://nodejs.org/)
-- **Corepack** - Package manager version manager (included with Node.js 16+)
+- **Node.js 22+ (LTS)** - [Download](https://nodejs.org/)
+- **Corepack** - Package manager version manager
 - **Docker** (for database) - [Get Docker](https://docs.docker.com/get-docker/)
 
 Enable Corepack if not already enabled:
@@ -97,29 +97,15 @@ corepack enable
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/turbo-nuxt-starter.git
+git clone https://github.com/JDIZM/turbo-nuxt-starter.git
 cd turbo-nuxt-starter
 
-# Install dependencies
-pnpm install
-
-# Rebuild native modules (required for Docus/better-sqlite3)
-pnpm rebuild better-sqlite3
-
-# Copy environment variables
-cp .env.example .env
-
-# Start PostgreSQL with Docker
-docker-compose up -d postgres
-
-# Run database migrations
-cd packages/db-schema
-pnpm migrate:push
-cd ../..
-
-# Start all apps
-pnpm dev
+# Install dependencies and start local Supabase if the CLI is installed
+pnpm run setup
 ```
+
+Continue below to configure auth and review the local schema before running `pnpm dev`.
+For database-only work without Supabase, use `pnpm docker:db`. Both options use port 54322.
 
 ## 🔐 Supabase Local Development
 
@@ -127,11 +113,11 @@ This starter includes **Supabase authentication** with local Docker development.
 
 The `supabase/` directory at the root contains the Supabase CLI configuration shared by all apps.
 
-### Start Supabase
+### Start Supabase if setup did not start it
 
 ```bash
-# Install Supabase CLI (if not already installed)
-pnpm add -g supabase
+# Install Supabase CLI with Homebrew if needed
+brew install supabase/tap/supabase
 
 # Start local Supabase stack from root (PostgreSQL, Auth, Storage, etc.)
 supabase start
@@ -141,7 +127,7 @@ supabase start
 
 This monorepo uses a **single root `.env` file** for all shared configuration.
 
-1. **Copy the example file:**
+1. **If you skipped setup and have no .env yet, copy the example:**
 
    ```bash
    cp .env.example .env
@@ -154,10 +140,10 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
    supabase status -o env
 
    # Copy these to root .env:
-   # - DATABASE_URL (replace <YOUR_SUPABASE_PASSWORD>)
+   # - DATABASE_URL (local database URL)
    # - SUPABASE_PUBLISHABLE_KEY
    # - SUPABASE_SECRET_KEY
-   # - SUPABASE_JWT_SECRET
+   # - SUPABASE_AUTH_JWT_SECRET
    ```
 
 3. **(Optional) Add app-specific configuration:**
@@ -203,15 +189,14 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
 ### Run Database Migrations
 
 ```bash
-cd packages/db-schema
-pnpm migrate:push
+# Check the shell DATABASE_URL first. Drizzle defaults to localhost:54322.
+pnpm --filter db-schema run migrate:push
 ```
 
 ### Seed Test Accounts (Optional)
 
 ```bash
-cd apps/api
-pnpm seed
+pnpm --filter api run seed
 ```
 
 This creates 3 test accounts in Supabase Auth + database:
@@ -344,7 +329,7 @@ pnpm dev:api
 pnpm dev:web
 
 # Start Storybook
-pnpm --filter storybook storybook
+pnpm --filter storybook run dev
 ```
 
 ### Build
@@ -485,9 +470,9 @@ Both servers use **PostgreSQL with Drizzle ORM** for type-safe database operatio
 
 - **Connection**: Singleton pattern with `getDb()` from db-schema package
 - **Schema**: Shared `accounts` table with uuid, email, fullName, createdAt
-- **Migrations**: `pnpm db:migrate` applies schema changes
-- **Seeding**: `pnpm db:seed` populates test data
-- **Studio**: `pnpm db:studio` opens Drizzle Studio for visual database management
+- **Migrations**: `pnpm --filter db-schema run migrate:push` applies schema changes
+- **Seeding**: `pnpm --filter api run seed` populates test data
+- **Studio**: `pnpm --filter db-schema run studio` opens Drizzle Studio for visual database management
 
 Database connection details:
 
