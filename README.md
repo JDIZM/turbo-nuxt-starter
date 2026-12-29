@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="" width="96">
+
 # Turbo Nuxt Starter
 
 A monorepo starter: one repository that holds a Nuxt 4 website, two API servers and the packages that they share. Turborepo runs the tasks and pnpm manages the packages.

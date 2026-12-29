@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Turbo Nuxt Starter">
+  <rect width="64" height="64" fill="#1a1a1d" rx="13"/>
+  <path fill="#ffc832" d="M12 10h23v12H10V12a2 2 0 0 1 2-2z"/>
+  <path fill="#fafafa" d="M39 10h13a2 2 0 0 1 2 2v10H39zM10 26h13v12H10z"/>
+  <path fill="#e85b46" d="M27 26h27v12H27z"/>
+  <path fill="#fafafa" d="M10 42h44v10a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z"/>
+</svg>
