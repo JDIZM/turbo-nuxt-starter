@@ -113,17 +113,17 @@ The root `.env` file holds the shared configuration for the Express API and Dock
 3. **Add app-specific configuration (only Nitro needs it):**
    - **API**: `apps/api/.env` - OpenAPI config, Sentry DSN
    - **Nuxt**: `apps/nuxt/.env` - Generate secret with `openssl rand -base64 32`
-   - **Nitro**: `apps/nitro/.env` - Required. Nitro does not read the root file, so copy `DATABASE_URL` and the `SUPABASE_*` values here
+   - **Nitro**: `apps/nitro/.env` - Required. Copy `apps/nitro/.env.example`, which sets `PORT=3004`. Nitro does not read the root file, so add `DATABASE_URL` and the `SUPABASE_*` values here too
 
 #### Who reads which file
 
-| Part                 | File it reads                                                                               |
-| -------------------- | ------------------------------------------------------------------------------------------- |
-| Express API          | The root `.env`, then `apps/api/.env`                                                       |
-| Nitro API            | `apps/nitro/.env` only                                                                      |
-| Website              | `apps/nuxt/.env`                                                                            |
-| Docker Compose       | The root `.env`                                                                             |
-| `packages/db-schema` | Not the root `.env`. It uses the local database, unless you set `DATABASE_URL` in the shell |
+| Part                                     | File it reads                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Express API                              | The root `.env`, then `apps/api/.env`. If both set a value, the root value wins             |
+| Nitro API                                | `apps/nitro/.env` only                                                                      |
+| Website                                  | `apps/nuxt/.env`                                                                            |
+| Docker Compose                           | The root `.env`                                                                             |
+| Drizzle commands in `packages/db-schema` | Not the root `.env`. It uses the local database, unless you set `DATABASE_URL` in the shell |
 
 **About Supabase Keys:**
 
