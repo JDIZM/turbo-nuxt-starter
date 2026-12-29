@@ -89,7 +89,7 @@ supabase start
 
 ### Configure Environment
 
-This monorepo uses a **single root `.env` file** for all shared configuration.
+The root `.env` file holds the shared configuration for the Express API and Docker Compose. Nitro needs its own copy.
 
 1. **Copy the example file:**
 
@@ -115,33 +115,15 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
    - **Nuxt**: `apps/nuxt/.env` - Generate secret with `openssl rand -base64 32`
    - **Nitro**: `apps/nitro/.env` - Required. Nitro does not read the root file, so copy `DATABASE_URL` and the `SUPABASE_*` values here
 
-#### Environment Variable Inheritance
+#### Who reads which file
 
-```
-┌─────────────────────────────────────┐
-│  Root .env (Single Source of Truth) │
-│  • DATABASE_URL                      │
-│  • SUPABASE_* (all keys)             │
-│  • CORS_ORIGIN                       │
-│  • All application ports             │
-│  • LOG_LEVEL                         │
-└─────────────┬───────────────────────┘
-              │ Read by these apps, but not by Nitro ↓
-    ┌─────────┴─────────┬──────────────┬──────────────┐
-    │                   │              │              │
-┌───▼──────┐    ┌──────▼───┐   ┌─────▼────┐   ┌────▼─────┐
-│ apps/api │    │apps/nuxt │   │apps/nitro│   │apps/docus│
-│ .env     │    │ .env     │   │ .env     │   │          │
-│ (OpenAPI)│    │ (Secrets)│   │(Own copy)│   │  (none)  │
-└──────────┘    └──────────┘   └──────────┘   └──────────┘
-```
-
-**Benefits:**
-
-- ✅ **DRY** - No duplicated env var definitions
-- ✅ **Single setup** - Copy one file, configure once
-- ✅ **Clear separation** - Obvious which vars are app-specific
-- ✅ **Docker-friendly** - `docker-compose` reads root `.env` automatically
+| Part                 | File it reads                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| Express API          | The root `.env`, then `apps/api/.env`                                                       |
+| Nitro API            | `apps/nitro/.env` only                                                                      |
+| Website              | `apps/nuxt/.env`                                                                            |
+| Docker Compose       | The root `.env`                                                                             |
+| `packages/db-schema` | Not the root `.env`. It uses the local database, unless you set `DATABASE_URL` in the shell |
 
 **About Supabase Keys:**
 
