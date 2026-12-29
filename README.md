@@ -4,7 +4,7 @@ A monorepo starter: one repository that holds a Nuxt 4 website, two API servers 
 
 It is for developers who want a worked example of a TypeScript monorepo with Vue. Clone it, keep the parts that you need and delete the rest.
 
-**Status:** public, as an example. This also applies to the Cloud Run files, so test them in your own project before you rely on them.
+**Status:** public, as an example. The Cloud Run files are examples too, so test them in your own project before you rely on them.
 
 [Quick start](#-quick-start) · [Local Supabase](#-supabase-local-development) · [Apps and packages](#whats-inside) · [Docker](#-docker-deployment) · [Deployment](#deployment)
 
@@ -25,7 +25,7 @@ It is for developers who want a worked example of a TypeScript monorepo with Vue
 ## Good to know before you start
 
 - The starter has two API servers on purpose. A real project needs one.
-- The website starts without a Supabase project. The API servers need your Supabase values. Express reads them from the root `.env` and stops without them. Nitro reads them from `apps/nitro/.env`.
+- The website starts without a Supabase project. The API servers need your Supabase values. Express reads them from the root `.env` and stops without them. Nitro reads only `apps/nitro/.env`, so copy them there too.
 - Drizzle pushes the tables straight to the database. The repository has no migration files.
 - pnpm waits 24 hours before it installs a new package version, and it blocks install scripts that are not on a list. [Security features](#security-features-pnpm-10) explains both.
 
@@ -113,7 +113,7 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
 3. **(Optional) Add app-specific configuration:**
    - **API**: `apps/api/.env` - OpenAPI config, Sentry DSN
    - **Nuxt**: `apps/nuxt/.env` - Generate secret with `openssl rand -base64 32`
-   - **Nitro**: `apps/nitro/.env` - Port overrides
+   - **Nitro**: `apps/nitro/.env` - Required. Nitro does not read the root file, so copy `DATABASE_URL` and the `SUPABASE_*` values here
 
 #### Environment Variable Inheritance
 
@@ -126,13 +126,13 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
 │  • All application ports             │
 │  • LOG_LEVEL                         │
 └─────────────┬───────────────────────┘
-              │ Inherited by all apps ↓
+              │ Read by these apps, but not by Nitro ↓
     ┌─────────┴─────────┬──────────────┬──────────────┐
     │                   │              │              │
 ┌───▼──────┐    ┌──────▼───┐   ┌─────▼────┐   ┌────▼─────┐
 │ apps/api │    │apps/nuxt │   │apps/nitro│   │apps/docus│
 │ .env     │    │ .env     │   │ .env     │   │          │
-│ (OpenAPI)│    │ (Secrets)│   │  (Port)  │   │  (none)  │
+│ (OpenAPI)│    │ (Secrets)│   │(Own copy)│   │  (none)  │
 └──────────┘    └──────────┘   └──────────┘   └──────────┘
 ```
 
