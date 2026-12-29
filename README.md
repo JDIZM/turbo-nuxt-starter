@@ -4,7 +4,7 @@ A monorepo starter: one repository that holds a Nuxt 4 website, two API servers 
 
 It is for developers who want a worked example of a TypeScript monorepo with Vue. Clone it, keep the parts that you need and delete the rest.
 
-**Status:** public and maintained as an example. The Cloud Run files are examples too, so test them in your own project before you rely on them.
+**Status:** public, as an example. This also applies to the Cloud Run files, so test them in your own project before you rely on them.
 
 [Quick start](#-quick-start) · [Local Supabase](#-supabase-local-development) · [Apps and packages](#whats-inside) · [Docker](#-docker-deployment) · [Deployment](#deployment)
 
@@ -12,7 +12,7 @@ It is for developers who want a worked example of a TypeScript monorepo with Vue
 
 | Part                 | What it gives you                                                                            |
 | -------------------- | -------------------------------------------------------------------------------------------- |
-| Website              | Nuxt 4 and Vue 3, with Tailwind CSS, DaisyUI and Pinia                                       |
+| Website              | Nuxt 4 and Vue 3, with Tailwind CSS and Pinia                                                |
 | Express API          | Sign-up, login and user routes, with rate limits and OpenAPI docs                            |
 | Nitro API            | The same job on Nitro, so that you can compare the two and keep one                          |
 | Component library    | Shared Vue components in `packages/ui`, shown in Storybook                                   |
@@ -25,7 +25,7 @@ It is for developers who want a worked example of a TypeScript monorepo with Vue
 ## Good to know before you start
 
 - The starter has two API servers on purpose. A real project needs one.
-- The website starts without a Supabase project. The API servers stop at the start until you put your Supabase values in `.env`.
+- The website starts without a Supabase project. The API servers need your Supabase values. Express reads them from the root `.env` and stops without them. Nitro reads them from `apps/nitro/.env`.
 - Drizzle pushes the tables straight to the database. The repository has no migration files.
 - pnpm waits 24 hours before it installs a new package version, and it blocks install scripts that are not on a list. [Security features](#security-features-pnpm-10) explains both.
 
