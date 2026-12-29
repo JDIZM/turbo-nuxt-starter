@@ -1,83 +1,33 @@
-# Turbo Nuxt Starter - Turborepo + Nuxt 4 + Vue 3 Monorepo
+# Turbo Nuxt Starter
 
-A production-ready **Turborepo monorepo starter** template for building modern full-stack applications with **Nuxt 4**, **Vue 3**, Express/Nitro APIs, and PostgreSQL. Perfect for developers looking for a comprehensive **TypeScript monorepo** with component libraries, documentation, and production-grade infrastructure.
+A monorepo starter: one repository that holds a Nuxt 4 website, two API servers and the packages that they share. Turborepo runs the tasks and pnpm manages the packages.
 
-## 🚀 Features
+It is for developers who want a worked example of a TypeScript monorepo with Vue. Clone it, keep the parts that you need and delete the rest.
 
-### Full-Stack Monorepo Architecture
+**Status:** public and maintained as an example. The Cloud Run files are examples too, so test them in your own project before you rely on them.
 
-- **Turborepo** - Intelligent build system with caching and parallel execution
-- **Multiple Apps** - Nuxt 4 frontend, Express API, Nitro server, Storybook, and Docus documentation
-- **Workspace Packages** - Shared UI components, type definitions, utilities, and database schemas
-- **pnpm 10** - Fast, disk-efficient package manager with built-in security features
+[Quick start](#-quick-start) · [Local Supabase](#-supabase-local-development) · [Apps and packages](#whats-inside) · [Docker](#-docker-deployment) · [Deployment](#deployment)
 
-### Frontend Excellence
+## What is in it
 
-- **Nuxt 4 + Vue 3** - Modern SSR framework with Composition API
-- **Tailwind CSS + DaisyUI** - Utility-first styling with pre-built components
-- **Pinia** - Type-safe state management
-- **Storybook** - Component-driven development with isolated testing
-- **TypeScript** - Full type safety across the entire stack
+| Part                 | What it gives you                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| Website              | Nuxt 4 and Vue 3, with Tailwind CSS, DaisyUI and Pinia                                       |
+| Express API          | Sign-up, login and user routes, with rate limits and OpenAPI docs                            |
+| Nitro API            | The same job on Nitro, so that you can compare the two and keep one                          |
+| Component library    | Shared Vue components in `packages/ui`, shown in Storybook                                   |
+| Shared packages      | Types, helpers, a logger and the database tables                                             |
+| Database and sign-in | PostgreSQL through Drizzle ORM. Supabase handles the accounts                                |
+| Docs site            | Docus, which turns Markdown into a site                                                      |
+| Plain Vue app        | A small Vite app that uses the same components                                               |
+| Delivery             | A Dockerfile for each app, GitHub Actions workflows and Terraform files for Google Cloud Run |
 
-### Backend Flexibility
+## Good to know before you start
 
-- **Express API** - Production-ready REST API with middleware, auth, and OpenAPI docs
-- **Nitro Server** - Modern server framework with edge deployment support
-- **PostgreSQL + Drizzle ORM** - Type-safe database with migrations and seed data
-- **Zod Validation** - Runtime schema validation with auto-generated TypeScript types
-
-### Production-Ready Infrastructure
-
-- **Docker Support** - Multi-stage builds with BuildKit caching and turbo prune
-- **GCP Cloud Run** - Terraform infrastructure with Workload Identity Federation
-- **CI/CD Pipelines** - GitHub Actions with automated deployments
-- **Corepack** - Automatic package manager version management
-- **Security** - Lifecycle script protection, minimum release age, rate limiting
-- **Structured Logging** - Pino logger for request tracking and debugging
-- **API Documentation** - Auto-generated OpenAPI/Swagger documentation
-- **Database Tools** - Drizzle Kit migrations with type-safe schema management
-- **Renovate** - Automated dependency updates with smart grouping
-
-### Developer Experience
-
-- **Docus Documentation** - Beautiful docs site powered by Nuxt Content
-- **Hot Module Replacement** - Fast development with instant updates
-- **Shared TypeScript Configs** - Consistent tsconfig across all packages
-- **ESLint + Prettier** - Code quality and formatting enforcement
-- **CI/CD Ready** - GitHub Actions workflows with prepare commands
-
-## Why This Starter?
-
-### 🎯 Comprehensive Yet Flexible
-
-Unlike minimal starters, this template provides **production-grade infrastructure** out of the box while remaining flexible enough to remove what you don't need. Choose between Express or Nitro for your API, use Storybook for component development, and deploy with Docker.
-
-### 🔒 Security-First Approach
-
-Built with **pnpm 10's latest security features** including lifecycle script protection and minimum release age settings. These features became critical after major npm supply chain attacks in 2025.
-
-### 📦 True Monorepo Architecture
-
-Leverages **Turborepo** for intelligent caching and parallel task execution. Shared packages (ui, helpers, api-types, db-schema, logger) demonstrate real-world monorepo patterns used in production applications.
-
-### 🚀 Modern Tech Stack
-
-- **Nuxt 4.1+** - Latest stable with Vue 3.5+ and Vite 6
-- **TypeScript 5.7+** - Strict mode with comprehensive type safety
-- **pnpm 10** - Fastest package manager with built-in security
-- **Node 22+ LTS** - Future-proof with long-term support
-
-### 📚 Documentation-Driven
-
-Includes **Docus** (powered by Nuxt 4 + Nuxt Content) for beautiful, searchable documentation. Markdown-based content with Vue component support makes it easy to maintain comprehensive docs alongside your code.
-
-### 🎨 Component Library Ready
-
-**Storybook integration** with pre-built UI components (Button, Input, Card, Modal, Alert, Badge) demonstrates component-driven development patterns. Perfect for design systems and reusable components.
-
-### 🗄️ Database-Ready
-
-PostgreSQL + Drizzle ORM setup with migrations, seeds, and type-safe queries. Supabase Studio provides database management UI.
+- The starter has two API servers on purpose. A real project needs one.
+- The website starts without a Supabase project. The API servers stop at the start until you put your Supabase values in `.env`.
+- Drizzle pushes the tables straight to the database. The repository has no migration files.
+- pnpm waits 24 hours before it installs a new package version, and it blocks install scripts that are not on a list. [Security features](#security-features-pnpm-10) explains both.
 
 ## 🚀 Quick Start
 
