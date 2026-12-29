@@ -110,7 +110,7 @@ The root `.env` file holds the shared configuration for the Express API and Dock
    # - SUPABASE_JWT_SECRET
    ```
 
-3. **(Optional) Add app-specific configuration:**
+3. **Add app-specific configuration (only Nitro needs it):**
    - **API**: `apps/api/.env` - OpenAPI config, Sentry DSN
    - **Nuxt**: `apps/nuxt/.env` - Generate secret with `openssl rand -base64 32`
    - **Nitro**: `apps/nitro/.env` - Required. Nitro does not read the root file, so copy `DATABASE_URL` and the `SUPABASE_*` values here
