@@ -42,6 +42,9 @@ resource "google_cloud_run_v2_service" "api" {
   name     = var.api_service_name
   location = var.region
 
+  # The provider blocks "terraform destroy" by default. Set to true to protect a live service.
+  deletion_protection = false
+
   template {
     service_account = google_service_account.api_service.email
 
@@ -161,6 +164,9 @@ resource "google_cloud_run_v2_service" "nuxt" {
   name     = var.nuxt_service_name
   location = var.region
 
+  # The provider blocks "terraform destroy" by default. Set to true to protect a live service.
+  deletion_protection = false
+
   template {
     service_account = google_service_account.nuxt_service.email
 
@@ -220,6 +226,9 @@ resource "google_cloud_run_v2_service" "nuxt" {
 resource "google_cloud_run_v2_service" "docus" {
   name     = var.docus_service_name
   location = var.region
+
+  # The provider blocks "terraform destroy" by default. Set to true to protect a live service.
+  deletion_protection = false
 
   template {
     service_account = google_service_account.docus_service.email
