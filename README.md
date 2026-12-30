@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="" width="96">
+
 # Turbo Nuxt Starter - Turborepo + Nuxt 4 + Vue 3 Monorepo
 
 A production-ready **Turborepo monorepo starter** template for building modern full-stack applications with **Nuxt 4**, **Vue 3**, Express/Nitro APIs, and PostgreSQL. Perfect for developers looking for a comprehensive **TypeScript monorepo** with component libraries, documentation, and production-grade infrastructure.
