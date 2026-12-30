@@ -33,12 +33,6 @@ cd terraform
 cp terraform.tfvars.example terraform.tfvars
 # Edit terraform.tfvars with your values
 
-# Update versions.tf with your bucket name:
-# backend "gcs" {
-#   bucket = "YOUR_GCP_PROJECT_ID-turbo-tfstate"
-#   prefix = "turbo-nuxt-starter"
-# }
-
 # 4. Build and push Docker images FIRST (from repo root)
 cd ../..
 
@@ -64,7 +58,7 @@ docker push ${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/turbo-repo/docus:late
 
 # 5. Apply Terraform
 cd infra/terraform
-terraform init
+terraform init -backend-config="bucket=${GCP_PROJECT_ID}-turbo-tfstate"
 terraform apply
 ```
 

@@ -941,8 +941,8 @@ cd infra/terraform
 cp terraform.tfvars.example terraform.tfvars
 # Edit terraform.tfvars with your GCP project ID
 
-# 2. Apply infrastructure
-terraform init
+# 2. Apply infrastructure (create the state bucket first, see infra/README.md)
+terraform init -backend-config="bucket=YOUR_GCP_PROJECT_ID-turbo-tfstate"
 terraform apply
 
 # 3. Push images
@@ -964,16 +964,21 @@ docker push europe-west1-docker.pkg.dev/PROJECT/turbo-repo/api:latest
 ### CI/CD Workflows
 
 - **ci.yml** - Runs on all PRs: lint, typecheck, test, build
-- **deploy.yml** - Runs on main: build images, deploy to Cloud Run
+- **deploy.yml** - Runs on main: build images, deploy to Cloud Run. Skipped until you set the `GCP_PROJECT_ID` variable
 
-### GitHub Secrets Required
+### GitHub Settings Required
+
+Add these under Settings → Secrets and variables → Actions. Add the secrets first: the variable turns deployment on.
 
 | Secret                           | Description             |
 | -------------------------------- | ----------------------- |
-| `GCP_PROJECT_ID`                 | Your GCP project ID     |
 | `GCP_REGION`                     | e.g., `europe-west1`    |
 | `GCP_WORKLOAD_IDENTITY_PROVIDER` | From `terraform output` |
 | `GCP_SERVICE_ACCOUNT`            | From `terraform output` |
+
+| Variable         | Description         |
+| ---------------- | ------------------- |
+| `GCP_PROJECT_ID` | Your GCP project ID |
 
 ### Documentation
 

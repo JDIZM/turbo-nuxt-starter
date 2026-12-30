@@ -1,5 +1,6 @@
 name: Deploy to Cloud Run
 
+# Runs only when the repository variable GCP_PROJECT_ID is set, so forks and copies skip it.
 on:
   push:
     branches:
@@ -18,12 +19,13 @@ concurrency:
 
 env:
   GCP_REGION: ${{ secrets.GCP_REGION || 'europe-west1' }}
-  GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
   REPOSITORY: turbo-repo
 
 jobs:
   changes:
     name: Detect Changes
+    if: vars.GCP_PROJECT_ID != ''
     runs-on: ubuntu-latest
     outputs:
       api: ${{ steps.filter.outputs.api }}
@@ -53,7 +55,7 @@ jobs:
     name: Build & Deploy
     runs-on: ubuntu-latest
     needs: changes
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.api == 'true' || needs.changes.outputs.nuxt == 'true' || needs.changes.outputs.docus == 'true'
+    if: vars.GCP_PROJECT_ID != '' && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.api == 'true' || needs.changes.outputs.nuxt == 'true' || needs.changes.outputs.docus == 'true')
     permissions:
       contents: read
       id-token: write

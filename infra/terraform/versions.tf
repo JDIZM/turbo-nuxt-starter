@@ -4,26 +4,17 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = "~> 5.0"
-    }
-    google-beta = {
-      source  = "hashicorp/google-beta"
-      version = "~> 5.0"
+      version = "~> 8.0"
     }
   }
 
   backend "gcs" {
-    bucket = "nuxt-wp-headless-turbo-tfstate"
+    # Name your own bucket at init: terraform init -backend-config="bucket=YOUR_BUCKET"
     prefix = "turbo-nuxt-starter"
   }
 }
 
 provider "google" {
-  project = var.project_id
-  region  = var.region
-}
-
-provider "google-beta" {
   project = var.project_id
   region  = var.region
 }
