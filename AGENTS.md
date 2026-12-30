@@ -9,8 +9,6 @@ Turborepo monorepo: **Nuxt 4 + Vue 3** frontend, **Express** and **Nitro** backe
 **Drizzle ORM**, Supabase for auth, Storybook for component dev, Docus for docs, Docker + GCP Cloud
 Run for deploys.
 
-Flagship status: this is the most-used starter template. Treat changes as load-bearing.
-
 ## Workspace Layout
 
 ```
@@ -29,7 +27,7 @@ packages/
   logger/            Pino logger (+ pino-pretty dev)
   tailwind-config/   Shared Tailwind v4 config
   tsconfig/          Shared TS configs
-  ui/                Vue 3 component library (atoms/molecules)
+  ui/                Vue 3 component library (src/components)
 ```
 
 ### Dependency direction
@@ -62,8 +60,8 @@ pnpm lint:check        # no auto-fix (CI)
 pnpm format            # prettier --write at root
 pnpm typecheck         # turbo run typecheck
 pnpm test:unit         # all vitest suites
-pnpm setup             # ./scripts/dev-setup.sh
-pnpm docker:dev        # full dev stack (app + db) via compose
+pnpm run setup         # ./scripts/dev-setup.sh
+pnpm docker:dev        # app containers (database separate)
 pnpm docker:db         # just Postgres
 ```
 
@@ -81,7 +79,7 @@ pnpm studio            # drizzle-kit studio
 
 1. Scaffold under `apps/<name>/` with its own `package.json`, `tsconfig.json`, `eslint.config.js`.
 2. Set `"engines": { "node": ">=22" }` and add `"name"` matching the directory.
-3. Extend a preset from `packages/eslint-config-custom` (e.g. `./nuxt.js`).
+3. Extend a preset from `packages/eslint-config-custom` (e.g. `eslint-config-custom/nuxt`).
 4. Extend the appropriate config from `packages/tsconfig`.
 5. Reference workspace packages as `"<name>": "workspace:*"`.
 6. Add pipeline tasks to `turbo.json` only if non-default behavior is needed.
