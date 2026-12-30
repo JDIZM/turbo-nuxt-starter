@@ -6,7 +6,7 @@ const meta = {
   component: Alert,
   tags: ["autodocs"],
   argTypes: {
-    variant: { control: "select", options: ["success", "info", "warning", "error"] },
+    variant: { control: "select", options: ["success", "info", "warning", "danger"] },
     dismissible: { control: "boolean" },
   },
 } satisfies Meta<typeof Alert>
@@ -40,7 +40,7 @@ export const Warning: Story = {
 
 export const Error: Story = {
   args: {
-    variant: "error",
+    variant: "danger",
     title: "Error",
     message: "An error occurred. Please try again.",
   },

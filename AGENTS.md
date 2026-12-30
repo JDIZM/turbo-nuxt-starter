@@ -113,7 +113,7 @@ pnpm studio            # drizzle-kit studio
 
 - **Do not** add `vue-router` explicitly to the Nuxt app — Nuxt ships it.
 - **Do not** pin Storybook deps to alpha versions; use stable `^9.1.x`.
-- Keep `engines.node` aligned to `>=22` across every `package.json`.
+- Where a `package.json` sets `engines.node`, keep it at `>=22` to match the root.
 - `minimumReleaseAge: 1440` in `pnpm-workspace.yaml` blocks sub-24h-old releases — expected.
 - `onlyBuiltDependencies` gates which packages can run install scripts (pnpm 10 supply-chain
   hardening). Add to this list, never disable globally.
