@@ -14,17 +14,17 @@ Settings live in `.env` files. Git ignores these files, so secrets stay on your 
 
 ## API
 
-| Setting                    | Needed         | What it does                                                                                                |
-| -------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`             | Yes            | The PostgreSQL address: `postgresql://USER:PASSWORD@HOST:PORT/DATABASE`. Encode special characters          |
-| `SUPABASE_URL`             | Yes            | The address of your Supabase project                                                                        |
-| `SUPABASE_PUBLISHABLE_KEY` | One of the two | The public Supabase key                                                                                     |
-| `SUPABASE_ANON_KEY`        | One of the two | The older kind of public key. The API uses it only if the publishable key is empty                          |
-| `SUPABASE_SECRET_KEY`      | To seed        | Lets the seed command create test accounts. The running API does not need it                                |
-| `CORS_ORIGIN`              | In production  | The website addresses that may call the API, with commas between them. The default is the local website     |
-| `TRUST_PROXY`              | Behind a proxy | How many proxies stand in front of the API. Cloud Run is `1`. Without it, all visitors share one rate limit |
-| `API_PORT`                 | No             | The port. The default is 3002                                                                               |
-| `LOG_LEVEL`                | No             | How much to log: `debug`, `info`, `warn` or `error`. The default is `info`                                  |
+| Setting                    | Needed         | What it does                                                                                                           |
+| -------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`             | Yes            | The PostgreSQL address: `postgresql://USER:PASSWORD@HOST:PORT/DATABASE`. Encode special characters                     |
+| `SUPABASE_URL`             | Yes            | The address of your Supabase project                                                                                   |
+| `SUPABASE_PUBLISHABLE_KEY` | One of the two | The public Supabase key                                                                                                |
+| `SUPABASE_ANON_KEY`        | One of the two | The older kind of public key. The API uses it only if the publishable key is empty                                     |
+| `SUPABASE_SECRET_KEY`      | No             | The API does not use it yet. Keep it for admin tasks that you add. It gives full access, so never send it to a browser |
+| `CORS_ORIGIN`              | In production  | The website addresses that may call the API, with commas between them. The default is the local website                |
+| `TRUST_PROXY`              | Behind a proxy | How many proxies stand in front of the API. Cloud Run is `1`. Without it, all visitors share one rate limit            |
+| `API_PORT`                 | No             | The port. The default is 3002                                                                                          |
+| `LOG_LEVEL`                | No             | How much to log: `debug`, `info`, `warn` or `error`. The default is `info`                                             |
 
 ## Website
 

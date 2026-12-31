@@ -29,14 +29,7 @@ Show the values:
 supabase status -o env
 ```
 
-Copy two of them into `.env`:
-
-| In `.env`                  | From `supabase status` |
-| -------------------------- | ---------------------- |
-| `SUPABASE_PUBLISHABLE_KEY` | `PUBLISHABLE_KEY`      |
-| `SUPABASE_SECRET_KEY`      | `SECRET_KEY`           |
-
-The other values in `.env` already match local Supabase.
+Copy the `PUBLISHABLE_KEY` value into `SUPABASE_PUBLISHABLE_KEY` in `.env`. The other values in `.env` already match local Supabase.
 
 If your version of the tool shows only `ANON_KEY`, put it in `SUPABASE_ANON_KEY` and delete the `SUPABASE_PUBLISHABLE_KEY` line.
 

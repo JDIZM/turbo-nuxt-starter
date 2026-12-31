@@ -34,7 +34,7 @@ You need [Node.js](https://nodejs.org/) 22 or newer, [Docker](https://docs.docke
    pnpm run setup
    ```
 
-2. Run `supabase status -o env`. Copy `PUBLISHABLE_KEY` and `SECRET_KEY` into `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` in `.env`.
+2. Run `supabase status -o env`. Copy the `PUBLISHABLE_KEY` value into `SUPABASE_PUBLISHABLE_KEY` in `.env`.
 
 3. Create the tables, then start the apps:
 
