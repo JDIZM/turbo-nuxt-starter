@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Development Dockerfile for Docus documentation site
+# Development Dockerfile for the docs site
 # Uses turbo prune for efficient monorepo builds
 
 FROM node:24-alpine AS base
@@ -15,7 +15,7 @@ FROM base AS pruner
 
 WORKDIR /app
 COPY . .
-RUN pnpx turbo prune docus --docker
+RUN pnpx turbo prune docs --docker
 
 # Development stage
 FROM base AS dev
@@ -34,5 +34,5 @@ COPY --from=pruner /app/out/full/ .
 
 EXPOSE 3003
 
-# Run Docus in development mode
-CMD ["pnpm", "--filter=docus", "dev"]
+# --host makes the server reachable from outside the container
+CMD ["pnpm", "--filter=docs", "exec", "vitepress", "dev", "--host", "--port", "3003"]

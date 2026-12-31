@@ -65,13 +65,13 @@ services:
     networks:
       - app-network
 
-  # Docus Documentation
-  docus:
+  # Docs Site
+  docs:
     build:
       context: .
-      dockerfile: apps/docus/Dockerfile
+      dockerfile: apps/docs/Dockerfile
       target: runner
-    container_name: turbo-docus-prod
+    container_name: turbo-docs-prod
     ports:
       - "${DOCS_PORT:-3003}:80"
     restart: unless-stopped

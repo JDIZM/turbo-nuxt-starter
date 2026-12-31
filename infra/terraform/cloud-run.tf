@@ -11,10 +11,10 @@ resource "google_service_account" "nuxt_service" {
   description  = "Service account for the Nuxt Cloud Run service"
 }
 
-resource "google_service_account" "docus_service" {
-  account_id   = "turbo-docus-service"
-  display_name = "Turbo Docus Service Account"
-  description  = "Service account for the Docus Cloud Run service"
+resource "google_service_account" "docs_service" {
+  account_id   = "turbo-docs-service"
+  display_name = "Turbo Docs Service Account"
+  description  = "Service account for the docs Cloud Run service"
 }
 
 # Allow GitHub Actions service account to impersonate Cloud Run service accounts
@@ -31,8 +31,8 @@ resource "google_service_account_iam_member" "github_actAs_nuxt" {
   member             = "serviceAccount:${google_service_account.github_actions.email}"
 }
 
-resource "google_service_account_iam_member" "github_actAs_docus" {
-  service_account_id = google_service_account.docus_service.name
+resource "google_service_account_iam_member" "github_actAs_docs" {
+  service_account_id = google_service_account.docs_service.name
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.github_actions.email}"
 }
@@ -78,7 +78,7 @@ resource "google_cloud_run_v2_service" "api" {
 
       env {
         name  = "CORS_ORIGIN"
-        value = var.nuxt_domain != "" ? "https://${var.nuxt_domain}" : "*"
+        value = var.nuxt_domain != "" ? "https://${var.nuxt_domain}" : join(",", google_cloud_run_v2_service.nuxt.urls)
       }
 
       env {
@@ -152,6 +152,12 @@ resource "google_cloud_run_v2_service" "api" {
   depends_on = [
     google_project_service.required_apis,
     google_artifact_registry_repository.containers,
+    google_secret_manager_secret_version.database_url,
+    google_secret_manager_secret_version.supabase_url,
+    google_secret_manager_secret_version.supabase_anon_key,
+    google_secret_manager_secret_iam_member.api_database_url,
+    google_secret_manager_secret_iam_member.api_supabase_url,
+    google_secret_manager_secret_iam_member.api_supabase_anon_key,
   ]
 }
 
@@ -181,6 +187,11 @@ resource "google_cloud_run_v2_service" "nuxt" {
       env {
         name  = "NUXT_PUBLIC_API_BASE"
         value = var.api_domain != "" ? "https://${var.api_domain}" : "https://${var.api_service_name}-${data.google_project.current.number}.${var.region}.run.app"
+      }
+
+      env {
+        name  = "NUXT_PUBLIC_DOCS_URL"
+        value = google_cloud_run_v2_service.docs.uri
       }
 
       resources {
@@ -218,19 +229,20 @@ resource "google_cloud_run_v2_service" "nuxt" {
   ]
 }
 
-# Docus Documentation Cloud Run Service
-resource "google_cloud_run_v2_service" "docus" {
-  name     = var.docus_service_name
-  location = var.region
+# Docs Cloud Run Service
+resource "google_cloud_run_v2_service" "docs" {
+  name        = var.docs_service_name
+  location    = var.region
+  iap_enabled = local.docs_private
 
   # The provider blocks "terraform destroy" by default. Set to true to protect a live service.
   deletion_protection = false
 
   template {
-    service_account = google_service_account.docus_service.email
+    service_account = google_service_account.docs_service.email
 
     containers {
-      image = "${var.region}-docker.pkg.dev/${var.project_id}/${var.repository_name}/docus:latest"
+      image = "${var.region}-docker.pkg.dev/${var.project_id}/${var.repository_name}/docs:latest"
 
       ports {
         container_port = 80
@@ -267,6 +279,7 @@ resource "google_cloud_run_v2_service" "docus" {
 
   depends_on = [
     google_project_service.required_apis,
+    google_project_service.iap,
     google_artifact_registry_repository.containers,
   ]
 }
@@ -286,8 +299,9 @@ resource "google_cloud_run_v2_service_iam_member" "nuxt_public" {
   member   = "allUsers"
 }
 
-resource "google_cloud_run_v2_service_iam_member" "docus_public" {
-  name     = google_cloud_run_v2_service.docus.name
+resource "google_cloud_run_v2_service_iam_member" "docs_public" {
+  count    = local.docs_private ? 0 : 1
+  name     = google_cloud_run_v2_service.docs.name
   location = var.region
   role     = "roles/run.invoker"
   member   = "allUsers"

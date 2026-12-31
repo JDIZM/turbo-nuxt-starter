@@ -1,0 +1,98 @@
+# Get started
+
+## Before you start
+
+Install these tools:
+
+- [Node.js](https://nodejs.org/) 22 or newer
+- [Docker](https://docs.docker.com/get-docker/), and start it
+- The [Supabase command line tool](https://supabase.com/docs/guides/local-development/cli/getting-started)
+
+Supabase gives you the database and sign-in on your own computer. You do not need a Supabase account.
+
+## Install
+
+```bash
+git clone https://github.com/JDIZM/turbo-nuxt-starter.git
+cd turbo-nuxt-starter
+corepack enable
+pnpm run setup
+```
+
+`corepack enable` gives you the pnpm version that this project uses. The setup script installs the packages, creates `.env` and starts Supabase.
+
+## Add your Supabase values
+
+Show the values:
+
+```bash
+supabase status -o env
+```
+
+Copy two of them into `.env`:
+
+| In `.env`                  | From `supabase status` |
+| -------------------------- | ---------------------- |
+| `SUPABASE_PUBLISHABLE_KEY` | `PUBLISHABLE_KEY`      |
+| `SUPABASE_SECRET_KEY`      | `SECRET_KEY`           |
+
+The other values in `.env` already match local Supabase.
+
+If your version of the tool shows only `ANON_KEY`, put it in `SUPABASE_ANON_KEY` and delete the `SUPABASE_PUBLISHABLE_KEY` line.
+
+## Create the tables
+
+```bash
+pnpm --filter db-schema run migrate
+```
+
+This command does not read `.env`. It uses the local database unless your shell has its own `DATABASE_URL`, so check that first if you work with more than one database.
+
+## Start the apps
+
+```bash
+pnpm dev
+```
+
+| App                | Address                      |
+| ------------------ | ---------------------------- |
+| Website            | `http://localhost:3001`      |
+| API                | `http://localhost:3002`      |
+| API reference      | `http://localhost:3002/docs` |
+| This site          | `http://localhost:3003`      |
+| Storybook          | `http://localhost:6006`      |
+| Vue app            | `http://localhost:3000`      |
+| Supabase dashboard | `http://localhost:54323`     |
+
+To start one app, name it: `pnpm --filter nuxt dev`.
+
+To add three test accounts, run `pnpm --filter api run seed`.
+
+## Change the database
+
+1. Edit `packages/db-schema/src/schema.ts`. End each table with `.enableRLS()`. Supabase also serves these tables on its own public API, and this call closes them there.
+2. Create the migration: `pnpm --filter db-schema run migrate:create`
+3. Read the new file in `packages/db-schema/drizzle/`, then commit it.
+4. Apply it: `pnpm --filter db-schema run migrate`
+
+## Check your work
+
+```bash
+pnpm lint:check
+pnpm format:check
+pnpm typecheck
+pnpm test:unit
+pnpm build
+```
+
+GitHub runs the same checks on each pull request.
+
+## If something fails
+
+| What you see                                    | What to do                                                                                    |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| The API stops and lists missing settings        | Add the Supabase values to `.env`                                                             |
+| `port is already in use`                        | Find the program with `lsof -i :3002`, then stop it                                           |
+| Supabase cannot start on port 54322             | Another database uses the port. Run `pnpm docker:down`                                        |
+| `relation already exists` when you migrate      | An older setup made the tables. Run `supabase db reset`, which deletes local data, then retry |
+| Type errors about `useHead` or other Nuxt names | Run `pnpm turbo prepare`, which creates the Nuxt types                                        |

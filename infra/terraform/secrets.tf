@@ -12,7 +12,6 @@ resource "google_secret_manager_secret" "database_url" {
 }
 
 resource "google_secret_manager_secret_version" "database_url" {
-  count       = var.database_url != "" ? 1 : 0
   secret      = google_secret_manager_secret.database_url.id
   secret_data = var.database_url
 }
@@ -29,7 +28,6 @@ resource "google_secret_manager_secret" "supabase_url" {
 }
 
 resource "google_secret_manager_secret_version" "supabase_url" {
-  count       = var.supabase_url != "" ? 1 : 0
   secret      = google_secret_manager_secret.supabase_url.id
   secret_data = var.supabase_url
 }
@@ -46,7 +44,6 @@ resource "google_secret_manager_secret" "supabase_anon_key" {
 }
 
 resource "google_secret_manager_secret_version" "supabase_anon_key" {
-  count       = var.supabase_anon_key != "" ? 1 : 0
   secret      = google_secret_manager_secret.supabase_anon_key.id
   secret_data = var.supabase_anon_key
 }

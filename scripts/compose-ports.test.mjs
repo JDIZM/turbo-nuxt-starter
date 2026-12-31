@@ -14,12 +14,11 @@ function render(file, ports) {
 }
 
 for (const file of ["docker-compose.yml", "docker-compose.dev.yml"]) {
-  const ports = { API_PORT: "13002", NUXT_PORT: "13001", DOCUS_PORT: "13003" }
+  const ports = { API_PORT: "13002", NUXT_PORT: "13001", DOCS_PORT: "13003" }
   const services = render(file, ports)
   for (const [name, key] of Object.entries({
     api: "API_PORT",
     nuxt: "NUXT_PORT",
-    ...(file === "docker-compose.dev.yml" && { docus: "DOCUS_PORT" }),
   })) {
     test(`${file} publishes a custom ${name} port without moving the container listener`, () => {
       const service = services[name]
@@ -38,8 +37,8 @@ for (const file of ["docker-compose.yml", "docker-compose.dev.yml"]) {
     assert.ok(services.api.environment.CORS_ORIGIN.split(",").includes("http://localhost:13001"))
   })
   test(`${file} links the dashboard to the published docs and Storybook ports`, () => {
-    const { nuxt, docus, storybook } = render(file, { DOCS_PORT: "14003", STORYBOOK_PORT: "16006" })
-    assert.equal(docus.ports[0].published, "14003")
+    const { nuxt, docs, storybook } = render(file, { DOCS_PORT: "14003", STORYBOOK_PORT: "16006" })
+    assert.equal(docs.ports[0].published, "14003")
     assert.equal(nuxt.environment.NUXT_PUBLIC_DOCS_URL, "http://localhost:14003")
     assert.equal(storybook.ports[0].published, "16006")
     assert.equal(nuxt.environment.NUXT_PUBLIC_STORYBOOK_URL, "http://localhost:16006")

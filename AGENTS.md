@@ -6,7 +6,7 @@ Project-specific instructions for AI coding assistants (Claude Code, Cursor, Git
 ## Overview
 
 Turborepo monorepo: **Nuxt 4 + Vue 3** frontend, **Express** API, PostgreSQL via
-**Drizzle ORM**, Supabase for auth, Storybook for component dev, Docus for docs, Docker + GCP Cloud
+**Drizzle ORM**, Supabase for auth, Storybook for component dev, VitePress for docs, Docker + GCP Cloud
 Run for deploys.
 
 ## Workspace Layout
@@ -15,7 +15,7 @@ Run for deploys.
 apps/
   api/         Express REST API (tsup build, tsx dev)
   nuxt/        Nuxt 4 SSR frontend (port 3001)
-  docus/       Nuxt Content docs site (port 3003)
+  docs/        VitePress docs site (port 3003)
   storybook/   Storybook 9 for ui package
   vite/        Vite playground
 packages/
