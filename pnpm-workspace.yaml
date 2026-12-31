@@ -19,4 +19,9 @@ minimumReleaseAge: 1440
 packageExtensions:
   "@nuxt/schema":
     dependencies:
-      vite: ^7.1.9
+      vite: ^7.3.8
+
+# VitePress 1 asks for Vite 5, which has no fix for GHSA-p4f5-76q4-ffq7.
+# Remove this when VitePress asks for a fixed version itself.
+overrides:
+  "vitepress>vite": ^6.4.6
