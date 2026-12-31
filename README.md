@@ -116,7 +116,8 @@ pnpm run setup
 ```
 
 Continue below to configure auth and review the local schema before running `pnpm dev`.
-For database-only work without Supabase, use `pnpm docker:db`. Both options use port 54322.
+For database-only work without Supabase, use `pnpm docker:db`. The copied `.env` already matches
+it, so leave the values as they are. Sign-in does not work without Supabase. Both options use port 54322.
 
 ## 🔐 Supabase Local Development
 
@@ -151,7 +152,6 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
    supabase status -o env
 
    # Copy these to root .env:
-   # - DATABASE_URL (local database URL)
    # - SUPABASE_PUBLISHABLE_KEY
    # - SUPABASE_SECRET_KEY
    ```
@@ -206,8 +206,18 @@ After you change `packages/db-schema/src/schema.ts`, run `pnpm --filter db-schem
 and commit the new file in `packages/db-schema/drizzle/`. End every table with `.enableRLS()`: Supabase
 serves the public schema over its own API, and a test fails if a table has no row-level security.
 
-If you created the tables earlier with `migrate:push`, `migrate` stops because they already
-exist. On a local database, reset it first with `supabase db reset` or `pnpm docker:reset`.
+If you created the tables earlier with `migrate:push`, `migrate` stops because they already exist:
+
+- **Local database:** reset it, then run `migrate` again. Use `supabase db reset`, or
+  `pnpm docker:reset` followed by `pnpm docker:db`.
+- **Database with data to keep:** after `migrate` has stopped once, run this SQL. It turns on row-level
+  security and records the first migration as done. Then run `migrate` again.
+
+  ```sql
+  ALTER TABLE accounts ENABLE ROW LEVEL SECURITY;
+  INSERT INTO drizzle.__drizzle_migrations (hash, created_at)
+  VALUES ('0000_create_accounts', 1798707858389);
+  ```
 
 ### Seed Test Accounts (Optional)
 
@@ -681,11 +691,8 @@ docker-compose build
 
 **Issue: Port already in use**
 
-```bash
-# Change ports in .env file
-API_PORT=3012
-NUXT_PORT=3011
-```
+Change the ports in `.env`, then update the two addresses that depend on them. See
+[Custom Docker ports](#custom-docker-ports).
 
 **Issue: Services can't connect to database**
 

@@ -1,6 +1,7 @@
+import { randomUUID } from "node:crypto"
 import { fileURLToPath } from "node:url"
 import { PGlite } from "@electric-sql/pglite"
-import { accounts } from "db-schema"
+import * as schema from "db-schema"
 import { drizzle } from "drizzle-orm/pglite"
 import { migrate } from "drizzle-orm/pglite/migrator"
 import request from "supertest"
@@ -8,9 +9,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
 const ALICE = "11111111-1111-4111-8111-111111111111"
 const BOB = "22222222-2222-4222-8222-222222222222"
+const CAROL = "33333333-3333-4333-8333-333333333333"
 const ALICE_TOKEN = "token-of-alice"
 
-const db = drizzle(new PGlite())
+const { accounts } = schema
+const db = drizzle(new PGlite(), { schema })
 const logLines: string[] = []
 
 vi.mock("db-schema/drizzle", () => ({ getDb: () => db }))
@@ -21,20 +24,28 @@ vi.mock("logger", async (importOriginal) => {
   return { logger: createLogger({ level: "debug" }, { write: (line) => logLines.push(line) }) }
 })
 
-// Supabase Auth is the only fake: it knows one user.
-vi.mock("../services/supabase.ts", () => ({
-  supabase: {
-    auth: {
+const signInClients: object[] = []
+
+// Supabase Auth is the only fake. Alice is confirmed, and carol@example.com is free.
+vi.mock("@supabase/supabase-js", () => ({
+  createClient: () => {
+    const auth = {
       getClaims: async (token: string) =>
         token === ALICE_TOKEN
           ? { data: { claims: { sub: ALICE } }, error: null }
           : { data: null, error: new Error("invalid token") },
-    },
-  },
-  createAuthClient: () => ({
-    auth: {
-      signInWithPassword: async ({ email, password }: { email: string; password: string }) =>
-        password === "correct-password"
+      // With email confirmation on, Supabase answers a taken email with a made-up user.
+      signUp: async ({ email }: { email: string }) => {
+        const address = email.toLowerCase()
+        const user =
+          address === "carol@example.com"
+            ? { id: CAROL, email: address, identities: [{ provider: "email" }] }
+            : { id: randomUUID(), email: address, identities: [] }
+        return { data: { user, session: null }, error: null }
+      },
+      signInWithPassword: async ({ email, password }: { email: string; password: string }) => {
+        signInClients.push(auth)
+        return password === "correct-password"
           ? {
               data: {
                 user: { id: ALICE, email, app_metadata: { provider: "email" }, identities: [] },
@@ -47,9 +58,11 @@ vi.mock("../services/supabase.ts", () => ({
               },
               error: null,
             }
-          : { data: { user: null, session: null }, error: new Error("wrong password") },
-    },
-  }),
+          : { data: { user: null, session: null }, error: new Error("wrong password") }
+      },
+    }
+    return { auth }
+  },
 }))
 
 /** Each call starts a new app, so its rate limits start at zero. */
@@ -126,12 +139,59 @@ describe("account access", () => {
     expect(alice).toMatchObject({ fullName: "Alice Smith", email: "alice@example.com" })
   })
 
+  it("given a signed-in user, when they rename another account, then its name stays", async () => {
+    await request(await startApp())
+      .patch(`/api/users/${BOB}`)
+      .auth(ALICE_TOKEN, { type: "bearer" })
+      .send({ fullName: "Not Bob" })
+
+    const [bob] = (await db.select().from(accounts)).filter(({ uuid }) => uuid === BOB)
+    expect(bob.fullName).toBe("Bob")
+  })
+
+  it("given a signed-in user, when they ask who they are, then they get their own account", async () => {
+    const res = await request(await startApp())
+      .get("/api/me")
+      .auth(ALICE_TOKEN, { type: "bearer" })
+
+    expect(res.body.data).toMatchObject({ uuid: ALICE, email: "alice@example.com" })
+  })
+
   it("given a signed-in user, when they delete another account, then it stays", async () => {
     await request(await startApp())
       .delete(`/api/users/${BOB}`)
       .auth(ALICE_TOKEN, { type: "bearer" })
 
     expect((await db.select().from(accounts)).map(({ uuid }) => uuid)).toContain(BOB)
+  })
+})
+
+describe("sign-up", () => {
+  const signUp = async (email: string) =>
+    request(await startApp())
+      .post("/api/auth/signup")
+      .send({ email, password: "a-long-password", fullName: "Carol" })
+
+  it("given a free email, when someone signs up twice before they confirm, then there is one account", async () => {
+    await signUp("carol@example.com")
+    const second = await signUp("carol@example.com")
+
+    expect(second.status).toBe(201)
+    expect((await db.select().from(accounts)).filter(({ uuid }) => uuid === CAROL)).toHaveLength(1)
+  })
+
+  it("given a taken email, when someone signs up with it, then the reply looks the same as for a free one", async () => {
+    const free = await signUp("carol@example.com")
+    const taken = await signUp("alice@example.com")
+
+    expect(taken.status).toBe(free.status)
+    expect(Object.keys(taken.body.data)).toEqual(Object.keys(free.body.data))
+  })
+
+  it("given a taken email in capitals, when someone signs up with it, then no second account appears", async () => {
+    await signUp("ALICE@example.com")
+
+    expect(await db.select().from(accounts)).toHaveLength(2)
   })
 })
 
@@ -178,13 +238,30 @@ describe("secrets", () => {
     expect(logLines.join("")).toContain("Failed query")
   })
 
-  it("given malformed JSON, when the API replies, then it is the caller's mistake", async () => {
+  it("given malformed JSON, when the API replies, then it is the caller's mistake and the password is not in the log", async () => {
     const res = await request(await startApp())
       .post("/api/auth/login")
       .set("Content-Type", "application/json")
-      .send("{bad")
+      .send('{"email":"alice@example.com","password":"typed-password",}')
 
     expect(res.status).toBe(400)
+    expect(logLines.join("")).toContain("Invalid request")
+    expect(logLines.join("")).not.toContain("typed-password")
+  })
+
+  it("given an address that cannot be decoded, when the API replies, then it is the caller's mistake", async () => {
+    const res = await request(await startApp()).get("/api/users/%E0%A4%A")
+
+    expect(res.status).toBe(400)
+  })
+
+  it("given two sign-ins, when they run, then each has its own Supabase client", async () => {
+    const app = await startApp()
+    signInClients.length = 0
+    await signInFrom(app, "203.0.113.1")
+    await signInFrom(app, "203.0.113.1")
+
+    expect(new Set(signInClients).size).toBe(2)
   })
 })
 
@@ -205,6 +282,22 @@ describe("rate limits", () => {
     }
 
     expect(status).toBe(429)
+  })
+
+  it("given one IPv6 connection, when it uses a new address each time, then the sixth sign-in is refused", async () => {
+    const app = await startApp({ TRUST_PROXY: "1" })
+    let status = 0
+    for (let i = 1; i <= 6; i++) status = (await signInFrom(app, `2001:db8:1:1::${i}`)).status
+
+    expect(status).toBe(429)
+  })
+
+  it("given a caller over the limit, when the health check runs, then it still answers", async () => {
+    const app = await startApp()
+    for (let i = 0; i <= 100; i++) await request(app).get("/api/users/nobody")
+
+    expect((await request(app).get("/api/users/nobody")).status).toBe(429)
+    expect((await request(app).get("/health")).status).toBe(200)
   })
 
   it("given no trusted proxy, when one client invents an address each time, then the sixth sign-in is refused", async () => {

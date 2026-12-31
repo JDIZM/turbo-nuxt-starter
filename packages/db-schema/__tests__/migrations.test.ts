@@ -1,8 +1,10 @@
 import { fileURLToPath } from "node:url"
 import { PGlite } from "@electric-sql/pglite"
+import { getTableConfig, PgTable } from "drizzle-orm/pg-core"
 import { drizzle } from "drizzle-orm/pglite"
 import { migrate } from "drizzle-orm/pglite/migrator"
 import { beforeAll, describe, expect, it } from "vitest"
+import * as schema from "../src/schema.ts"
 
 const migrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url))
 const client = new PGlite()
@@ -19,6 +21,15 @@ beforeAll(async () => {
 })
 
 describe("migrations", () => {
+  it("given the schema file, when a migration is made from it, then every table keeps row-level security", () => {
+    const tables = Object.values(schema)
+      .filter((value) => value instanceof PgTable)
+      .map(getTableConfig)
+
+    expect(tables.length).toBeGreaterThan(0)
+    expect(tables.filter((table) => !table.enableRLS)).toEqual([])
+  })
+
   it("given an empty database, when they have run, then every table has row-level security", async () => {
     const { rows } = await client.query<{ name: string; rls: boolean }>(
       `SELECT relname AS name, relrowsecurity AS rls FROM pg_class

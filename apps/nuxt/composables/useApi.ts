@@ -12,6 +12,9 @@ export interface ApiResponse<T> {
 /**
  * Composable for making typed API requests
  * Uses runtimeConfig for base URL and handles auth tokens
+ *
+ * Pass a `key`. The server and the browser can use different API addresses, so the
+ * automatic key differs between them and the request runs twice.
  */
 export function useApi<T>(endpoint: string, options: UseFetchOptions<ApiResponse<T>> = {}) {
   const config = useRuntimeConfig()

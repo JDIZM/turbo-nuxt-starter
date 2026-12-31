@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Card } from "ui"
 
+const { docsUrl } = useRuntimeConfig().public
+
 useHead({
   title: "About - Turbo Nuxt Starter",
   meta: [
@@ -115,7 +117,7 @@ useHead({
           <p class="mt-4">
             Check out the
             <a
-              href="/docs"
+              :href="docsUrl"
               class="text-primary-600 hover:text-primary-700 font-medium transition-colors"
             >
               documentation
