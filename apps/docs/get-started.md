@@ -68,6 +68,28 @@ To start one app, name it: `pnpm --filter nuxt dev`.
 
 To add three test accounts, run `pnpm --filter api run seed`.
 
+## Try sign-in
+
+Create an account, then sign in:
+
+```bash
+curl -X POST http://localhost:3002/api/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{"email":"sam@example.com","password":"a-long-password","fullName":"Sam"}'
+
+curl -X POST http://localhost:3002/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"sam@example.com","password":"a-long-password"}'
+```
+
+The second reply has an `access_token`. Send it to read your own account:
+
+```bash
+curl http://localhost:3002/api/me -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+The API allows five sign-up or sign-in calls every 15 minutes from one address. Restart it to start the count again.
+
 ## Change the database
 
 1. Edit `packages/db-schema/src/schema.ts`. End each table with `.enableRLS()`. Supabase also serves these tables on its own public API, and this call closes them there.
@@ -89,10 +111,24 @@ GitHub runs the same checks on each pull request.
 
 ## If something fails
 
-| What you see                                    | What to do                                                                                    |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| The API stops and lists missing settings        | Add the Supabase values to `.env`                                                             |
-| `port is already in use`                        | Find the program with `lsof -i :3002`, then stop it                                           |
-| Supabase cannot start on port 54322             | Another database uses the port. Run `pnpm docker:down`                                        |
-| `relation already exists` when you migrate      | An older setup made the tables. Run `supabase db reset`, which deletes local data, then retry |
-| Type errors about `useHead` or other Nuxt names | Run `pnpm turbo prepare`, which creates the Nuxt types                                        |
+| What you see                                    | What to do                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------- |
+| The API stops and lists missing settings        | Add the Supabase values to `.env`                             |
+| `port is already in use`                        | Find the program with `lsof -i :3002`, then stop it           |
+| Supabase cannot start on port 54322             | Another database uses the port. Run `pnpm docker:down`        |
+| `relation already exists` when you migrate      | See [Upgrade from an older copy](#upgrade-from-an-older-copy) |
+| Type errors about `useHead` or other Nuxt names | Run `pnpm turbo prepare`, which creates the Nuxt types        |
+
+## Upgrade from an older copy
+
+Older copies made the tables with `migrate:push`, so `migrate` stops because they already exist.
+
+**To start again with an empty local database**, run `supabase db reset`. If you use the plain database, run `pnpm docker:reset` and then `pnpm docker:db`. Then run `migrate` again.
+
+**To keep your data**, let `migrate` stop once, then run this SQL. It closes the table on Supabase's public API and records the first migration as done. Then run `migrate` again.
+
+```sql
+ALTER TABLE accounts ENABLE ROW LEVEL SECURITY;
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at)
+VALUES ('0000_create_accounts', 1798707858389);
+```
