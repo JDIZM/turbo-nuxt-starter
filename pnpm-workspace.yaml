@@ -13,15 +13,12 @@ onlyBuiltDependencies:
 # malicious releases before they land in the lockfile.
 minimumReleaseAge: 1440
 
-# @nuxt/schema uses Vite's types but does not list Vite. Without this, it gets
-# whichever Vite version pnpm shares, and the type check fails at random.
-# Keep this the same as the version in apps/nuxt/package.json.
-packageExtensions:
-  "@nuxt/schema":
-    dependencies:
-      vite: ^7.3.8
-
-# VitePress 1 asks for Vite 5, which has no fix for GHSA-p4f5-76q4-ffq7.
-# Remove this when VitePress asks for a fixed version itself.
+# These two packages ask for versions that have known security problems.
+# Remove each line when the package asks for a fixed version itself.
 overrides:
+  # VitePress 1 asks for Vite 5, which has no fix for GHSA-p4f5-76q4-ffq7.
   "vitepress>vite": ^6.4.6
+  # A Nuxt build tool asks for tar 7. The fixes are only in tar 8. The build tool never
+  # unpacks an archive. A native package that uses node-pre-gyp 2 to download its files does,
+  # and tar 8 breaks that download. If you add such a package, remove this line.
+  "@mapbox/node-pre-gyp@2>tar": ^8.2.3

@@ -7,7 +7,7 @@
     "./theme": "./theme.css"
   },
   "devDependencies": {
-    "tailwindcss": "^4.1.14",
+    "tailwindcss": "^4.3.5",
     "tsconfig": "workspace:*"
   }
 }
