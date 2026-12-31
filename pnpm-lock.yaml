@@ -4,6 +4,8 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+packageExtensionsChecksum: sha256-INlcKyy44C898g1utzTptgn40psHOEBorytyBXzGmDQ=
+
 importers:
 
   .:
@@ -137,7 +139,7 @@ importers:
         version: 1.7.23(vue@3.5.22(typescript@5.9.3))
       '@nuxt/image':
         specifier: 2.0.0
-        version: 2.0.0(@nuxt/schema@4.1.2)(confbox@0.2.2)(db0@0.3.4(@electric-sql/pglite@0.6.4)(drizzle-orm@0.44.6(@electric-sql/pglite@0.6.4)(@opentelemetry/api@1.9.0)(@types/pg@8.15.5)(pg@8.16.3)))(dotenv@17.2.3)(ioredis@5.8.0)(jiti@2.6.1)(mlly@1.8.0)(oxc-parser@0.87.0)
+        version: 2.0.0(@nuxt/schema@4.1.2(@types/node@20.19.19)(jiti@2.6.1)(lightningcss@1.30.1)(terser@5.44.0)(tsx@4.20.6)(yaml@2.8.1))(confbox@0.2.2)(db0@0.3.4(@electric-sql/pglite@0.6.4)(drizzle-orm@0.44.6(@electric-sql/pglite@0.6.4)(@opentelemetry/api@1.9.0)(@types/pg@8.15.5)(pg@8.16.3)))(dotenv@17.2.3)(ioredis@5.8.0)(jiti@2.6.1)(mlly@1.8.0)(oxc-parser@0.87.0)
       '@pinia/nuxt':
         specifier: ^0.5.1
         version: 0.5.5(magicast@0.3.5)(typescript@5.9.3)(vue@3.5.22(typescript@5.9.3))
@@ -8500,9 +8502,9 @@ snapshots:
       - supports-color
       - typescript
 
-  '@nuxt/image@2.0.0(@nuxt/schema@4.1.2)(confbox@0.2.2)(db0@0.3.4(@electric-sql/pglite@0.6.4)(drizzle-orm@0.44.6(@electric-sql/pglite@0.6.4)(@opentelemetry/api@1.9.0)(@types/pg@8.15.5)(pg@8.16.3)))(dotenv@17.2.3)(ioredis@5.8.0)(jiti@2.6.1)(mlly@1.8.0)(oxc-parser@0.87.0)':
+  '@nuxt/image@2.0.0(@nuxt/schema@4.1.2(@types/node@20.19.19)(jiti@2.6.1)(lightningcss@1.30.1)(terser@5.44.0)(tsx@4.20.6)(yaml@2.8.1))(confbox@0.2.2)(db0@0.3.4(@electric-sql/pglite@0.6.4)(drizzle-orm@0.44.6(@electric-sql/pglite@0.6.4)(@opentelemetry/api@1.9.0)(@types/pg@8.15.5)(pg@8.16.3)))(dotenv@17.2.3)(ioredis@5.8.0)(jiti@2.6.1)(mlly@1.8.0)(oxc-parser@0.87.0)':
     dependencies:
-      '@nuxt/kit': 4.7.1(@nuxt/schema@4.1.2)(confbox@0.2.2)(dotenv@17.2.3)(jiti@2.6.1)(mlly@1.8.0)(oxc-parser@0.87.0)
+      '@nuxt/kit': 4.7.1(@nuxt/schema@4.1.2(@types/node@20.19.19)(jiti@2.6.1)(lightningcss@1.30.1)(terser@5.44.0)(tsx@4.20.6)(yaml@2.8.1))(confbox@0.2.2)(dotenv@17.2.3)(jiti@2.6.1)(mlly@1.8.0)(oxc-parser@0.87.0)
       consola: 3.4.2
       defu: 6.1.4
       h3: 1.15.4
@@ -8600,7 +8602,7 @@ snapshots:
     transitivePeerDependencies:
       - magicast
 
-  '@nuxt/kit@4.7.1(@nuxt/schema@4.1.2)(confbox@0.2.2)(dotenv@17.2.3)(jiti@2.6.1)(mlly@1.8.0)(oxc-parser@0.87.0)':
+  '@nuxt/kit@4.7.1(@nuxt/schema@4.1.2(@types/node@20.19.19)(jiti@2.6.1)(lightningcss@1.30.1)(terser@5.44.0)(tsx@4.20.6)(yaml@2.8.1))(confbox@0.2.2)(dotenv@17.2.3)(jiti@2.6.1)(mlly@1.8.0)(oxc-parser@0.87.0)':
     dependencies:
       consola: 3.4.2
       defu: 6.1.7
@@ -8623,7 +8625,7 @@ snapshots:
       unrouting: 0.3.3
       verkit: 0.5.0
     optionalDependencies:
-      '@nuxt/schema': 4.1.2
+      '@nuxt/schema': 4.1.2(@types/node@20.19.19)(jiti@2.6.1)(lightningcss@1.30.1)(terser@5.44.0)(tsx@4.20.6)(yaml@2.8.1)
       confbox: 0.2.2
       dotenv: 17.2.3
       jiti: 2.6.1
@@ -8633,7 +8635,7 @@ snapshots:
       - magic-string
       - unplugin
 
-  '@nuxt/schema@4.1.2':
+  '@nuxt/schema@4.1.2(@types/node@20.19.19)(jiti@2.6.1)(lightningcss@1.30.1)(terser@5.44.0)(tsx@4.20.6)(yaml@2.8.1)':
     dependencies:
       '@vue/shared': 3.5.22
       consola: 3.4.2
@@ -8642,6 +8644,19 @@ snapshots:
       pkg-types: 2.3.0
       std-env: 3.10.0
       ufo: 1.6.1
+      vite: 7.1.9(@types/node@20.19.19)(jiti@2.6.1)(lightningcss@1.30.1)(terser@5.44.0)(tsx@4.20.6)(yaml@2.8.1)
+    transitivePeerDependencies:
+      - '@types/node'
+      - jiti
+      - less
+      - lightningcss
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - terser
+      - tsx
+      - yaml
 
   '@nuxt/telemetry@2.6.6(magicast@0.3.5)':
     dependencies:
@@ -12419,7 +12434,7 @@ snapshots:
       '@nuxt/devalue': 2.0.2
       '@nuxt/devtools': 2.6.5(vite@7.1.9(@types/node@20.19.19)(jiti@2.6.1)(lightningcss@1.30.1)(terser@5.44.0)(tsx@4.20.6)(yaml@2.8.1))(vue@3.5.22(typescript@5.9.3))
       '@nuxt/kit': 4.1.2(magicast@0.3.5)
-      '@nuxt/schema': 4.1.2
+      '@nuxt/schema': 4.1.2(@types/node@20.19.19)(jiti@2.6.1)(lightningcss@1.30.1)(terser@5.44.0)(tsx@4.20.6)(yaml@2.8.1)
       '@nuxt/telemetry': 2.6.6(magicast@0.3.5)
       '@nuxt/vite-builder': 4.1.2(@types/node@20.19.19)(eslint@9.37.0(jiti@2.6.1))(lightningcss@1.30.1)(magicast@0.3.5)(optionator@0.9.4)(rollup@4.52.4)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(vue-tsc@2.2.12(typescript@5.9.3))(vue@3.5.22(typescript@5.9.3))(yaml@2.8.1)
       '@unhead/vue': 2.0.17(vue@3.5.22(typescript@5.9.3))

@@ -12,3 +12,11 @@ onlyBuiltDependencies:
 # Block packages published in the last 24h so the ecosystem has time to yank
 # malicious releases before they land in the lockfile.
 minimumReleaseAge: 1440
+
+# @nuxt/schema uses Vite's types but does not list Vite. Without this, it gets
+# whichever Vite version pnpm shares, and the type check fails at random.
+# Keep this the same as the version in apps/nuxt/package.json.
+packageExtensions:
+  "@nuxt/schema":
+    dependencies:
+      vite: ^7.1.9
