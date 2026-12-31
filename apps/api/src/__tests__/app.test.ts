@@ -180,12 +180,14 @@ describe("sign-up", () => {
     expect((await db.select().from(accounts)).filter(({ uuid }) => uuid === CAROL)).toHaveLength(1)
   })
 
-  it("given a taken email, when someone signs up with it, then the reply looks the same as for a free one", async () => {
-    const free = await signUp("carol@example.com")
-    const taken = await signUp("alice@example.com")
+  it("given a taken email and a free one, when someone signs up twice with each, then all replies are the same", async () => {
+    const replies = []
+    for (const email of ["carol", "carol", "alice", "alice"]) {
+      const { status, body } = await signUp(`${email}@example.com`)
+      replies.push({ status, body })
+    }
 
-    expect(taken.status).toBe(free.status)
-    expect(Object.keys(taken.body.data)).toEqual(Object.keys(free.body.data))
+    expect(replies).toEqual(Array(4).fill(replies[0]))
   })
 
   it("given a taken email in capitals, when someone signs up with it, then no second account appears", async () => {

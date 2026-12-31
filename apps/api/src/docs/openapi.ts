@@ -84,7 +84,6 @@ registry.registerPath({
         "application/json": {
           schema: SuccessResponseSchema(
             z.object({
-              accountId: z.string(),
               message: z.string(),
             })
           ),

@@ -1,4 +1,4 @@
-import { config } from "./config.ts" // First: it loads .env before anything reads it.
+import { config } from "./config.ts" // First: it loads .env. In the build, the logger still reads LOG_LEVEL before this.
 import express from "express"
 import cors from "cors"
 import helmet from "helmet"
