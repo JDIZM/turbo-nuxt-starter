@@ -46,7 +46,8 @@ export const signup = asyncHandler(async (req: Request, res: Response): Promise<
   }
 
   // For an email that is taken, Supabase returns a made-up user with no identities. Store nothing
-  // and reply as usual, so that nobody can find out who has an account.
+  // and reply as usual, so that nobody can find out who has an account. The reply has no id: a
+  // made-up user gets a new one each time, which would show that the email is taken.
   if (user.identities?.length !== 0) {
     await createDbAccount({
       uuid: user.id, // Use Supabase Auth UUID
@@ -56,7 +57,6 @@ export const signup = asyncHandler(async (req: Request, res: Response): Promise<
   }
 
   const response = apiResponse.success(HttpStatusCode.CREATED, {
-    accountId: user.id,
     message: "Signup successful",
   })
 
