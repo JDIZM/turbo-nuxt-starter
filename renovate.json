@@ -110,6 +110,11 @@
       "groupName": "Build tools"
     },
     {
+      "description": "Keep Nuxt DevTools on 3. With 4, pnpm install stops and never finishes",
+      "matchPackageNames": ["@nuxt/devtools"],
+      "allowedVersions": "<4"
+    },
+    {
       "description": "Require approval for major updates",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true

@@ -138,7 +138,7 @@ useHead({
           <ul class="mt-3 space-y-2 text-sm text-gray-700">
             <li class="flex items-center gap-2">
               <span class="bg-primary-600 h-1.5 w-1.5 rounded-full" />
-              Nuxt 4.1 + Vue 3.5
+              Nuxt 4 + Vue 3.5
             </li>
             <li class="flex items-center gap-2">
               <span class="bg-primary-600 h-1.5 w-1.5 rounded-full" />

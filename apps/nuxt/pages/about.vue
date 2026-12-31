@@ -32,7 +32,7 @@ useHead({
           <div>
             <h3 class="font-medium text-gray-900">Frontend</h3>
             <ul class="mt-2 space-y-1 text-sm text-gray-600">
-              <li>• Nuxt 4.1 with Vue 3.5</li>
+              <li>• Nuxt 4 with Vue 3.5</li>
               <li>• TypeScript 5.7</li>
               <li>• Tailwind CSS v4</li>
               <li>• Shared UI component library</li>
