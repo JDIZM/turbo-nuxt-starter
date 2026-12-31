@@ -2,10 +2,10 @@
 
 This is a monorepo starter: one repository that holds a Nuxt 4 website, an Express API and the packages they share. Sign-in and the database run on Supabase. The apps can run on your computer, in Docker, or on Google Cloud Run.
 
-- [Get started](./get-started) installs the project and opens the website.
-- [Docker](./docker) runs the apps in containers.
-- [Configuration](./configuration) lists the main settings and the file each belongs in.
-- [Deploy to Cloud Run](./deploy) puts the project on Google Cloud.
+- [Get started](./get-started.md) installs the project and opens the website.
+- [Docker](./docker.md) runs the apps in containers.
+- [Configuration](./configuration.md) lists the main settings and the file each belongs in.
+- [Deploy to Cloud Run](./deploy.md) puts the project on Google Cloud.
 
 ## What is in it
 

@@ -1,6 +1,6 @@
 # Docker
 
-You can run the apps in containers instead of with `pnpm dev`. Supabase still runs on your computer, so [start it and fill in `.env`](./get-started) first.
+You can run the apps in containers instead of with `pnpm dev`. Supabase still runs on your computer, so [start it and fill in `.env`](./get-started.md) first.
 
 There are three Compose files:
 
@@ -10,7 +10,7 @@ There are three Compose files:
 | `docker-compose.yml`     | `pnpm docker:prod` | Try the production images before you deploy      |
 | `docker-compose.db.yml`  | `pnpm docker:db`   | Run a plain PostgreSQL database without Supabase |
 
-The plain database has no sign-in, so the API still needs Supabase values. It uses the same port as Supabase. Run only one of them at a time.
+The plain database has no sign-in, so the API still needs Supabase values. It uses the same port as Supabase. Run only one of them at a time: `supabase stop` stops Supabase, and `pnpm docker:down` stops the plain database.
 
 ## Let containers reach Supabase
 

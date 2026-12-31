@@ -4,9 +4,8 @@ This guide puts the website, the API and this documentation site on Google Cloud
 
 Deployment is optional. Until you set it up, GitHub skips it.
 
-::: warning
-Nobody has run these steps on a live Google Cloud project yet. The Terraform files pass their tests, but the tests use a fake Google Cloud. Use a new, empty project for your first try, and read each plan before you accept it.
-:::
+> [!WARNING]
+> Nobody has run these steps on a live Google Cloud project yet. The Terraform files pass their tests, but the tests use a fake Google Cloud. Use a new, empty project for your first try, and read each plan before you accept it.
 
 ## What you get
 
@@ -25,7 +24,7 @@ You need:
 
 - a Google Cloud project with billing turned on, where you are an owner
 - a hosted [Supabase](https://supabase.com/) project
-- your own copy of this repository on GitHub, [installed on your computer](./get-started#install)
+- your own copy of this repository on GitHub, [installed on your computer](./get-started.md#install)
 - Docker, [gcloud](https://cloud.google.com/sdk/docs/install) and Terraform 1.5 or newer
 
 ## 1. Sign in
