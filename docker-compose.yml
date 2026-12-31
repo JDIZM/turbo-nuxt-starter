@@ -19,37 +19,9 @@ services:
       - SUPABASE_SECRET_KEY=${SUPABASE_SECRET_KEY:-}
       # Legacy keys - Fallback if new keys not provided
       - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
-      - SUPABASE_AUTH_JWT_SECRET=${SUPABASE_AUTH_JWT_SECRET}
       - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@host.docker.internal:54322/postgres}
       - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:${NUXT_PORT:-3001}}
-      - LOG_LEVEL=${LOG_LEVEL:-info}
-    restart: unless-stopped
-    networks:
-      - app-network
-
-  # Nitro Server
-  nitro:
-    build:
-      context: .
-      dockerfile: apps/nitro/Dockerfile
-      target: runner
-      args:
-        NODE_ENV: production
-    container_name: turbo-nitro-prod
-    ports:
-      - "${NITRO_PORT:-3004}:3004"
-    environment:
-      - NODE_ENV=production
-      - PORT=3004
-      - SUPABASE_URL=${SUPABASE_URL:-http://host.docker.internal:54321}
-      # New key system (2025+) - Preferred
-      - SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY:-}
-      - SUPABASE_SECRET_KEY=${SUPABASE_SECRET_KEY:-}
-      # Legacy keys - Fallback if new keys not provided
-      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
-      - SUPABASE_AUTH_JWT_SECRET=${SUPABASE_AUTH_JWT_SECRET}
-      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@host.docker.internal:54322/postgres}
-      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:${NUXT_PORT:-3001}}
+      - TRUST_PROXY=${TRUST_PROXY:-}
       - LOG_LEVEL=${LOG_LEVEL:-info}
     restart: unless-stopped
     networks:

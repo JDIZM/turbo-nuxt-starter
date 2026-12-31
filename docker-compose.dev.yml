@@ -26,7 +26,6 @@ services:
       - SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY:-}
       - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
       - SUPABASE_SECRET_KEY=${SUPABASE_SECRET_KEY:-}
-      - SUPABASE_AUTH_JWT_SECRET=${SUPABASE_AUTH_JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
       - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@host.docker.internal:54322/postgres}
       - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:${NUXT_PORT:-3001},http://localhost:3000}
       - LOG_LEVEL=${LOG_LEVEL:-debug}

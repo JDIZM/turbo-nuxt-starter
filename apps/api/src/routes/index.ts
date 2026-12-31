@@ -48,18 +48,6 @@ router.post(
 router.get("/me", isAuthenticated, getMe)
 
 router.get(
-  "/users",
-  isAuthenticated,
-  asyncHandler(async (req, res) => {
-    const { getAccounts } = await import("../handlers/accounts/accounts.methods.ts")
-    const users = await getAccounts()
-
-    const response = apiResponse.success(HttpStatusCode.OK, { users })
-    res.status(response.code).json(response)
-  })
-)
-
-router.get(
   "/users/:id",
   isAuthenticated,
   validateRequest({ params: UserParamsSchema }),
@@ -67,10 +55,15 @@ router.get(
     const { getAccountById } = await import("../handlers/accounts/accounts.methods.ts")
     const userId = req.params.id
 
+    // Only allow users to read their own account
+    if (req.accountId !== userId) {
+      throw HttpErrors.Forbidden("You can only read your own account")
+    }
+
     const user = await getAccountById(userId)
 
     if (!user) {
-      throw HttpErrors.NotFound(`User with ID ${userId} not found`)
+      throw HttpErrors.NotFound(`User with ID ${userId}`)
     }
 
     const response = apiResponse.success(HttpStatusCode.OK, { user })

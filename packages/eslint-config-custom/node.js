@@ -6,7 +6,7 @@ import globals from "globals"
 
 export default defineConfig(
   {
-    ignores: ["dist/", "node_modules/", ".*.js", ".output/", ".nitro/"],
+    ignores: ["dist/", "node_modules/", ".*.js", ".output/"],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,

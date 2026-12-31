@@ -84,7 +84,6 @@ registry.registerPath({
         "application/json": {
           schema: SuccessResponseSchema(
             z.object({
-              accountId: z.string(),
               message: z.string(),
             })
           ),
@@ -139,6 +138,7 @@ registry.registerPath({
               }),
               session: z.object({
                 access_token: z.string(),
+                refresh_token: z.string(),
                 expires_in: z.number(),
               }),
               message: z.string(),
@@ -226,44 +226,12 @@ registry.registerPath({
   },
 })
 
-// List all users
-registry.registerPath({
-  method: "get",
-  path: "/api/users",
-  summary: "List users",
-  description: "Get a list of all users from the database",
-  security: [{ bearerAuth: [] }],
-  tags: ["Users"],
-  responses: {
-    200: {
-      description: "List of users",
-      content: {
-        "application/json": {
-          schema: SuccessResponseSchema(
-            z.object({
-              users: z.array(UserSchema),
-            })
-          ),
-        },
-      },
-    },
-    401: {
-      description: "Unauthorized",
-      content: {
-        "application/json": {
-          schema: ErrorResponseSchema,
-        },
-      },
-    },
-  },
-})
-
 // Get user by ID
 registry.registerPath({
   method: "get",
   path: "/api/users/{id}",
   summary: "Get user by ID",
-  description: "Returns a specific user by their UUID",
+  description: "Returns a user by UUID (users can only read their own account)",
   security: [{ bearerAuth: [] }],
   tags: ["Users"],
   request: {
@@ -286,6 +254,14 @@ registry.registerPath({
     },
     401: {
       description: "Unauthorized - missing or invalid token",
+      content: {
+        "application/json": {
+          schema: ErrorResponseSchema,
+        },
+      },
+    },
+    403: {
+      description: "Forbidden - can only read own account",
       content: {
         "application/json": {
           schema: ErrorResponseSchema,
@@ -319,8 +295,7 @@ registry.registerPath({
       content: {
         "application/json": {
           schema: z.object({
-            email: z.string().email().optional(),
-            fullName: z.string().min(1).optional(),
+            fullName: z.string().min(1).max(255),
           }),
         },
       },
@@ -448,7 +423,7 @@ This API uses JWT Bearer token authentication:
 
 - Type-safe request/response handling with Zod schemas
 - Automatic OpenAPI documentation generation
-- Standardized error responses (BLA-172 format)
+- Standardized error responses (code, error and message)
 - Request logging and monitoring`,
       contact: {
         name: "API Support",

@@ -5,7 +5,7 @@ import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi"
 extendZodWithOpenApi(z)
 
 /**
- * Error response schema - matches BLA-172 format from supabase-express-api
+ * Error response schema
  */
 export const ErrorResponseSchema = z.object({
   code: z.number().openapi({
@@ -25,7 +25,7 @@ export const ErrorResponseSchema = z.object({
 export type ErrorResponse = z.infer<typeof ErrorResponseSchema>
 
 /**
- * Success response schema factory - matches BLA-172 format from supabase-express-api
+ * Success response schema factory
  * @param dataSchema - Zod schema for the response data
  */
 export const SuccessResponseSchema = <T extends z.ZodTypeAny>(dataSchema: T) =>

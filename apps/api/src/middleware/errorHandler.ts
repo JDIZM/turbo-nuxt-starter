@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express"
-import { HttpStatusCode, apiResponse } from "helpers"
+import { ErrorCode, HttpError, HttpErrors, apiResponse, type HttpStatusCodeType } from "helpers"
 import { logger } from "logger"
 
 /**
@@ -16,16 +16,38 @@ export const errorHandler = (
   res: Response,
   _next: NextFunction
 ): void => {
-  // Log the error for monitoring
-  logger.error({ err }, "Unhandled error")
+  // The body parser marks a client mistake (malformed JSON, a body too large) with expose and a 4xx
+  // status. Express gives a path it cannot decode a URIError with status 400.
+  const { status = 500, expose, type } = err as { status?: number; expose?: boolean; type?: string }
+  const isClientMistake =
+    !(err instanceof HttpError) && (expose || err instanceof URIError) && status < 500
+
+  if (isClientMistake) {
+    // Not the error itself: the body parser puts the raw request in it, passwords included.
+    logger.warn({ status, type }, "Invalid request")
+  } else {
+    logger.error({ err }, "Unhandled error")
+  }
 
   // Optional: Integrate with Sentry for error tracking
   // import * as Sentry from "@sentry/node"
-  // Sentry.captureException(err)
+  // if (!isClientMistake) Sentry.captureException(err)
 
-  // Use apiResponse helper to format error response
-  // Falls back to INTERNAL_SERVER_ERROR if error doesn't have a status code
-  const response = apiResponse.error(err, HttpStatusCode.INTERNAL_SERVER_ERROR)
+  let httpError: HttpError
+  if (err instanceof HttpError) {
+    httpError = err
+  } else if (isClientMistake) {
+    httpError = new HttpError(
+      status as HttpStatusCodeType,
+      "Invalid request",
+      ErrorCode.INVALID_INPUT
+    )
+  } else {
+    // Any other message can hold a failed query with its values, so it stays in the log.
+    httpError = HttpErrors.InternalError()
+  }
+
+  const response = apiResponse.error(httpError)
 
   res.status(response.code).send(response)
 }

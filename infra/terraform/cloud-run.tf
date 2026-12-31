@@ -70,6 +70,14 @@ resource "google_cloud_run_v2_service" "api" {
         value = "info"
       }
 
+      # Cloud Run puts one proxy in front of the API. Behind a load balancer, use 2 and set the
+      # service's ingress to INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER. If the run.app address stays
+      # open, 2 lets its callers forge their address.
+      env {
+        name  = "TRUST_PROXY"
+        value = "1"
+      }
+
       env {
         name  = "CORS_ORIGIN"
         value = var.nuxt_domain != "" ? "https://${var.nuxt_domain}" : "*"
@@ -100,16 +108,6 @@ resource "google_cloud_run_v2_service" "api" {
         value_source {
           secret_key_ref {
             secret  = google_secret_manager_secret.supabase_anon_key.secret_id
-            version = "latest"
-          }
-        }
-      }
-
-      env {
-        name = "SUPABASE_AUTH_JWT_SECRET"
-        value_source {
-          secret_key_ref {
-            secret  = google_secret_manager_secret.supabase_jwt_secret.secret_id
             version = "latest"
           }
         }

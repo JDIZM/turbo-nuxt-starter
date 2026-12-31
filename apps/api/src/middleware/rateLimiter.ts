@@ -1,6 +1,6 @@
 import { rateLimit } from "express-rate-limit"
 import { logger } from "logger"
-import { apiResponse } from "helpers"
+import { HttpErrors, apiResponse } from "helpers"
 import type { RateLimitRequestHandler } from "express-rate-limit"
 
 export const createRateLimiter = (options: {
@@ -25,7 +25,7 @@ export const createRateLimiter = (options: {
         "Rate limit exceeded"
       )
 
-      const response = apiResponse.error(new Error(options.message))
+      const response = apiResponse.error(HttpErrors.TooManyRequests(options.message))
 
       res.status(response.code).json(response)
     },

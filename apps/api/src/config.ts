@@ -11,18 +11,6 @@ dotenv.config({ path: path.resolve(__dirname, "../../../.env") })
 // Load local .env second (app-specific overrides)
 dotenv.config()
 
-const getJwtSecret = (): string => {
-  const secret = process.env.SUPABASE_AUTH_JWT_SECRET
-  const env = process.env.NODE_ENV || "development"
-
-  if (!secret && env === "production") {
-    throw new Error("SUPABASE_AUTH_JWT_SECRET is required in production")
-  }
-
-  // Only allow fallback in development
-  return secret || "super-secret-jwt-token-with-at-least-32-characters-long"
-}
-
 /**
  * Get Supabase key - supports both new (2025+) and legacy formats
  * Priority: publishable_key > anon_key (for backward compatibility)
@@ -48,7 +36,12 @@ const configSchema = z.object({
   supabaseAnonKey: z.string().min(1, "SUPABASE_ANON_KEY or SUPABASE_PUBLISHABLE_KEY required"),
   supabasePublishableKey: z.string().optional(),
   supabaseSecretKey: z.string().optional(),
-  jwtSecret: z.string().min(32, "JWT secret must be at least 32 characters"),
+  // Cloud Run adds one proxy. "true" would trust any address the caller sends, so it is refused.
+  trustProxy: z
+    .string()
+    .regex(/^\d$/, "TRUST_PROXY must be the number of proxies in front of the API, for example 1")
+    .transform(Number)
+    .optional(),
 })
 
 /**
@@ -80,7 +73,7 @@ const parseConfig = () => {
     supabaseAnonKey: getSupabaseKey(),
     supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY,
     supabaseSecretKey: process.env.SUPABASE_SECRET_KEY,
-    jwtSecret: getJwtSecret(),
+    trustProxy: process.env.TRUST_PROXY || undefined,
   }
 
   const result = configSchema.safeParse(rawConfig)

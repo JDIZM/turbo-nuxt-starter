@@ -23,30 +23,12 @@ export async function createDbAccount(account: NewAccount): Promise<string> {
   }
 
   const db = getDb()
-  const response = await db.insert(accounts).values(account).returning()
+  // Supabase returns the same user when someone signs up again before they confirm their email.
+  await db.insert(accounts).values(account).onConflictDoNothing({ target: accounts.uuid })
 
-  const result = response[0]
+  logger.info(`Created account with UUID: ${account.uuid}`)
 
-  if (!result) {
-    throw HttpErrors.InternalError("Unable to create account")
-  }
-
-  logger.info(`Created account with UUID: ${result.uuid}`)
-
-  return result.uuid
-}
-
-/**
- * Get all accounts from the database
- * @returns Array of all accounts
- */
-export async function getAccounts(): Promise<Account[]> {
-  const db = getDb()
-  const result = await db.select().from(accounts)
-
-  logger.debug(`Retrieved ${result.length} accounts`)
-
-  return result
+  return account.uuid
 }
 
 /**
@@ -89,7 +71,7 @@ export async function updateAccount(
   const result = response[0]
 
   if (!result) {
-    throw HttpErrors.NotFound(`Account with UUID ${uuid} not found`)
+    throw HttpErrors.NotFound(`Account with UUID ${uuid}`)
   }
 
   logger.info(`Updated account: ${uuid}`)
@@ -109,7 +91,7 @@ export async function deleteAccount(uuid: string): Promise<string> {
   const result = response[0]
 
   if (!result) {
-    throw HttpErrors.NotFound(`Account with UUID ${uuid} not found`)
+    throw HttpErrors.NotFound(`Account with UUID ${uuid}`)
   }
 
   logger.info(`Deleted account: ${uuid}`)

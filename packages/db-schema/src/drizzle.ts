@@ -37,11 +37,6 @@ export function getDb(connectionString?: string) {
 }
 
 /**
- * Export db instance for convenience
- */
-export const db = getDb()
-
-/**
  * Type for database instance
  */
-export type Database = typeof db
+export type Database = ReturnType<typeof createDbConnection>

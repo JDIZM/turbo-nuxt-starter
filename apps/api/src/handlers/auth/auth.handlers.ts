@@ -1,7 +1,7 @@
 import type { Request, Response } from "express"
 import { apiResponse, HttpErrors, asyncHandler, HttpStatusCode } from "helpers"
 import { logger } from "logger"
-import { supabase } from "../../services/supabase.ts"
+import { createAuthClient } from "../../services/supabase.ts"
 import { createDbAccount } from "../accounts/accounts.methods.ts"
 import type { User } from "@supabase/supabase-js"
 import type { SignupRequestSchema, LoginRequestSchema } from "../../schemas/auth.ts"
@@ -12,7 +12,7 @@ import type { z } from "zod"
  * Exported for use in seed scripts
  */
 export async function signUpWithSupabase(email: string, password: string): Promise<User | Error> {
-  const { data, error } = await supabase.auth.signUp({
+  const { data, error } = await createAuthClient().auth.signUp({
     email,
     password,
   })
@@ -45,15 +45,18 @@ export const signup = asyncHandler(async (req: Request, res: Response): Promise<
     return
   }
 
-  // Create account record in database using Supabase Auth user ID
-  const dbAccountId = await createDbAccount({
-    uuid: user.id, // Use Supabase Auth UUID
-    email,
-    fullName,
-  })
+  // For an email that is taken, Supabase returns a made-up user with no identities. Store nothing
+  // and reply as usual, so that nobody can find out who has an account. The reply has no id: a
+  // made-up user gets a new one each time, which would show that the email is taken.
+  if (user.identities?.length !== 0) {
+    await createDbAccount({
+      uuid: user.id, // Use Supabase Auth UUID
+      email: user.email ?? email,
+      fullName,
+    })
+  }
 
   const response = apiResponse.success(HttpStatusCode.CREATED, {
-    accountId: dbAccountId,
     message: "Signup successful",
   })
 
@@ -63,14 +66,14 @@ export const signup = asyncHandler(async (req: Request, res: Response): Promise<
 /**
  * POST /auth/login
  * Sign in with Supabase Auth
- * Returns access token and user data
+ * Returns the tokens and the user's id and email, not the whole Supabase user
  * NOTE: Request body is validated by validateRequest middleware
  */
 export const login = asyncHandler(async (req: Request, res: Response): Promise<void> => {
   // Body is already validated by validateRequest middleware
   const { email, password } = req.body as z.infer<typeof LoginRequestSchema>
 
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await createAuthClient().auth.signInWithPassword({
     email,
     password,
   })
@@ -85,8 +88,12 @@ export const login = asyncHandler(async (req: Request, res: Response): Promise<v
   }
 
   const response = apiResponse.success(HttpStatusCode.OK, {
-    user: data.user,
-    session: data.session,
+    user: { id: data.user.id, email: data.user.email },
+    session: {
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
+      expires_in: data.session.expires_in,
+    },
     message: "Sign in successful",
   })
 

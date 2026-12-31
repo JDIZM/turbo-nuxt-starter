@@ -14,11 +14,13 @@
     }
   },
   "scripts": {
+    "migrate": "drizzle-kit migrate",
     "migrate:create": "drizzle-kit generate",
     "migrate:push": "drizzle-kit push",
     "studio": "drizzle-kit studio",
     "lint": "eslint . --fix",
     "lint:check": "eslint .",
+    "test:unit": "vitest --run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -28,13 +30,15 @@
     "zod": "^4.0.10"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^20.11.24",
     "@types/pg": "^8.11.6",
     "drizzle-kit": "^0.31.0",
     "eslint": "^9.0.0",
     "eslint-config-custom": "workspace:*",
     "tsconfig": "workspace:*",
-    "typescript": "^5.5.3"
+    "typescript": "^5.5.3",
+    "vitest": "^3.2.4"
   },
   "engines": {
     "node": ">=22"

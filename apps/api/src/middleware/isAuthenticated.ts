@@ -16,7 +16,7 @@ export const isAuthenticated = async (
   const authHeader = req.headers["authorization"]
   const token = authHeader && authHeader.split(" ")[1] // Extract "Bearer TOKEN"
 
-  logger.debug({ msg: "isAuthenticated middleware called", authHeader, hasToken: !!token })
+  logger.debug({ msg: "isAuthenticated middleware called", hasToken: !!token })
 
   if (!token) {
     logger.warn({ msg: "No token provided", path: req.path })
