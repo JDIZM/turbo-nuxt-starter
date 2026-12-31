@@ -49,7 +49,7 @@ Open http://localhost:3001. The dashboard should show the API as "Online".
 
 ## Good to know before you start
 
-- The API needs Supabase for sign-in. To work on the database alone, run `pnpm docker:db` instead of Supabase.
+- The API needs Supabase for sign-in. To work on the database alone, run `supabase stop`, then `pnpm docker:db`.
 - The website and the API read different `.env` files. [Configuration](apps/docs/configuration.md) lists the main settings and where each goes.
 - pnpm waits 24 hours before it installs a new package version, and it blocks install scripts that are not on a list. This guards against bad releases. Both settings are in `pnpm-workspace.yaml`.
 
@@ -64,16 +64,16 @@ The guides are Markdown files. You can read them here, or as a site at http://lo
 
 ## Everyday commands
 
-| Command                            | What it does                                  |
-| ---------------------------------- | --------------------------------------------- |
-| `pnpm dev`                         | Starts every app                              |
-| `pnpm --filter nuxt dev`           | Starts one app. Use its folder name in `apps` |
-| `pnpm build`                       | Builds every app                              |
-| `pnpm test:unit`                   | Runs the unit tests                           |
-| `pnpm lint:check`, `pnpm lint`     | Finds code problems, or fixes them            |
-| `pnpm format:check`, `pnpm format` | Checks the code format, or fixes it           |
-| `pnpm typecheck`                   | Checks the types                              |
-| `pnpm docker:dev`                  | Starts the apps in containers                 |
+| Command                            | What it does                                                                      |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| `pnpm dev`                         | Starts every app                                                                  |
+| `pnpm --filter nuxt dev`           | Starts one app. Use its folder name in `apps`                                     |
+| `pnpm build`                       | Builds every app                                                                  |
+| `pnpm test:unit`                   | Runs the unit tests                                                               |
+| `pnpm lint:check`, `pnpm lint`     | Finds code problems, or fixes them                                                |
+| `pnpm format:check`, `pnpm format` | Checks the code format, or fixes it                                               |
+| `pnpm typecheck`                   | Checks the types                                                                  |
+| `pnpm docker:dev`                  | Starts the apps in containers. Read the [Docker guide](apps/docs/docker.md) first |
 
 ## Licence
 
