@@ -122,7 +122,6 @@ turbo-nuxt-starter/
 ├── apps/
 │   ├── api/        # Express REST API
 │   ├── nuxt/       # Nuxt 4 frontend
-│   ├── nitro/      # Nitro server
 │   ├── docus/      # Documentation site
 │   ├── storybook/  # Component library
 │   └── vite/       # Vue 3 SPA

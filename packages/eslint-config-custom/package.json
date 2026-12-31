@@ -8,8 +8,7 @@
     "./base": "./base.js",
     "./node": "./node.js",
     "./vue": "./vue.js",
-    "./nuxt": "./nuxt.js",
-    "./nitro": "./nitro.js"
+    "./nuxt": "./nuxt.js"
   },
   "dependencies": {
     "@eslint/js": "^9.0.0",

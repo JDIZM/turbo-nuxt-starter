@@ -15,12 +15,12 @@ function render(file, ports) {
 }
 
 for (const file of ["docker-compose.yml", "docker-compose.dev.yml"]) {
-  const ports = { API_PORT: "13002", NUXT_PORT: "13001", NITRO_PORT: "13004", DOCUS_PORT: "13003" }
+  const ports = { API_PORT: "13002", NUXT_PORT: "13001", DOCUS_PORT: "13003" }
   const services = render(file, ports)
   for (const [name, key] of Object.entries({
     api: "API_PORT",
     nuxt: "NUXT_PORT",
-    ...(file === "docker-compose.yml" ? { nitro: "NITRO_PORT" } : { docus: "DOCUS_PORT" }),
+    ...(file === "docker-compose.dev.yml" && { docus: "DOCUS_PORT" }),
   })) {
     test(`${file} publishes a custom ${name} port without moving the container listener`, () => {
       const service = services[name]

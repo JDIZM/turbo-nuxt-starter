@@ -3,7 +3,7 @@
 # Turbo Nuxt Starter - Turborepo + Nuxt 4 + Vue 3 Monorepo
 
 This TypeScript workspace pairs Nuxt 4 and Vue 3 with Express, PostgreSQL and Supabase.
-It also includes a separate Nitro API, Storybook, Vite and Docus.
+It also includes Storybook, Vite and Docus.
 
 ```text
 Browser ──► Nuxt dashboard ──► Express API ──► PostgreSQL via Drizzle
@@ -13,14 +13,13 @@ Browser ──► Nuxt dashboard ──► Express API ──► PostgreSQL via 
 ```
 
 The dashboard checks Express during server rendering. A retry runs in the browser.
-Nitro exposes a separate API and has its own response format.
 
 ## 🚀 Features
 
 ### Full-Stack Monorepo Architecture
 
 - **Turborepo** - Intelligent build system with caching and parallel execution
-- **Multiple Apps** - Nuxt 4 frontend, Express API, Nitro server, Storybook, and Docus documentation
+- **Multiple Apps** - Nuxt 4 frontend, Express API, Storybook, and Docus documentation
 - **Workspace Packages** - Shared UI components, type definitions, utilities, and database schemas
 - **pnpm 10** - Fast, disk-efficient package manager with built-in security features
 
@@ -35,7 +34,6 @@ Nitro exposes a separate API and has its own response format.
 ### Backend Flexibility
 
 - **Express API** - Production-ready REST API with middleware, auth, and OpenAPI docs
-- **Nitro Server** - Modern server framework with edge deployment support
 - **PostgreSQL + Drizzle ORM** - Type-safe database with migrations and seed data
 - **Zod Validation** - Runtime schema validation with auto-generated TypeScript types
 
@@ -63,7 +61,7 @@ Nitro exposes a separate API and has its own response format.
 
 ### 🎯 Comprehensive Yet Flexible
 
-Unlike minimal starters, this template provides **production-grade infrastructure** out of the box while remaining flexible enough to remove what you don't need. Choose between Express or Nitro for your API, use Storybook for component development, and deploy with Docker.
+Unlike minimal starters, this template provides **production-grade infrastructure** out of the box while remaining flexible enough to remove what you don't need. Use Storybook for component development, and deploy with Docker.
 
 ### 🔒 Security-First Approach
 
@@ -162,7 +160,6 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
 3. **(Optional) Add app-specific configuration:**
    - **API**: `apps/api/.env` - OpenAPI config, Sentry DSN
    - **Nuxt**: `apps/nuxt/.env` - Generate secret with `openssl rand -base64 32`
-   - **Nitro**: `apps/nitro/.env` - Port overrides
 
 #### Environment Variable Inheritance
 
@@ -176,13 +173,13 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
 │  • LOG_LEVEL                         │
 └─────────────┬───────────────────────┘
               │ Inherited by all apps ↓
-    ┌─────────┴─────────┬──────────────┬──────────────┐
-    │                   │              │              │
-┌───▼──────┐    ┌──────▼───┐   ┌─────▼────┐   ┌────▼─────┐
-│ apps/api │    │apps/nuxt │   │apps/nitro│   │apps/docus│
-│ .env     │    │ .env     │   │ .env     │   │          │
-│ (OpenAPI)│    │ (Secrets)│   │  (Port)  │   │  (none)  │
-└──────────┘    └──────────┘   └──────────┘   └──────────┘
+    ┌─────────┴─────────┬──────────────┐
+    │                   │              │
+┌───▼──────┐    ┌──────▼───┐    ┌────▼─────┐
+│ apps/api │    │apps/nuxt │    │apps/docus│
+│ .env     │    │ .env     │    │          │
+│ (OpenAPI)│    │ (Secrets)│    │  (none)  │
+└──────────┘    └──────────┘    └──────────┘
 ```
 
 **Benefits:**
@@ -196,7 +193,7 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
 
 - **API Keys** (`sb_publishable_*` or `anon`): For SDK initialization - functionally equivalent
 - **JWT System**: Newer asymmetric keys enable local token verification (faster, more secure)
-- Both servers use `supabase.auth.getClaims()` which automatically uses Web Crypto API with asymmetric keys
+- The API uses `supabase.auth.getClaims()` which automatically uses Web Crypto API with asymmetric keys
 - Learn more: [Supabase API Keys](https://supabase.com/docs/guides/api/api-keys) | [JWT Signing Keys](https://supabase.com/blog/jwt-signing-keys)
 
 ### Run Database Migrations
@@ -284,7 +281,6 @@ This Turborepo includes the following packages/apps:
 - **`nuxt`** - [Nuxt 4](https://nuxt.com/) frontend application (port 3001)
 - **`api`** - [Express API](https://expressjs.com/) server with TypeScript (port 3002)
 - **`docus`** - [Docus](https://docus.dev/) documentation site (port 3003)
-- **`nitro`** - [Nitro](https://nitro.unjs.io/) server example (port 3004)
 - **`storybook`** - [Storybook](https://storybook.js.org/) for component development (port 6006)
 - **`ui`** - Shared Vue component library with Tailwind CSS
 - **`eslint-config-custom`** - ESLint configurations for different environments
@@ -319,7 +315,6 @@ This starts all applications on their configured ports:
 | Nuxt Frontend | 3001 | http://localhost:3001 | NUXT_PORT            |
 | Express API   | 3002 | http://localhost:3002 | API_PORT             |
 | Docus Docs    | 3003 | http://localhost:3003 | DOCS_PORT            |
-| Nitro Server  | 3004 | http://localhost:3004 | NITRO_PORT           |
 | Storybook     | 6006 | http://localhost:6006 | -                    |
 
 **Infrastructure Services:**
@@ -353,63 +348,36 @@ Build all applications and packages:
 pnpm build
 ```
 
-### Dual Server Architecture
-
-This monorepo provides **two API server options**:
-
-| Feature        | Express (Port 3002)              | Nitro (Port 3004)                 |
-| -------------- | -------------------------------- | --------------------------------- |
-| **Routing**    | Manual registration              | File-based (automatic)            |
-| **OpenAPI**    | `@asteasolutions/zod-to-openapi` | Built-in `defineRouteMeta`        |
-| **Deployment** | Traditional servers              | Edge-optimized, serverless        |
-| **Ecosystem**  | Mature, extensive middleware     | Modern, growing                   |
-| **Best For**   | Complex middleware chains        | Fast prototyping, edge deployment |
-
-**Shared Foundation:**
-
-- Both use identical workspace packages (api-types, db-schema, helpers, logger)
-- Same authentication flow (Supabase JWT verification)
-- Identical response formats and error handling
-- Complete database-backed CRUD operations with PostgreSQL + Drizzle ORM
-
 ### API Endpoints
-
-Both servers provide the same core functionality with slightly different route paths:
 
 #### Authentication Endpoints (Public)
 
-| Method | Express Route      | Nitro Route        | Description                    |
-| ------ | ------------------ | ------------------ | ------------------------------ |
-| POST   | `/api/auth/signup` | `/api/auth/signup` | Create new user account        |
-| POST   | `/api/auth/login`  | `/api/auth/login`  | Authenticate and get JWT token |
-| POST   | `/api/auth/logout` | `/api/auth/logout` | Logout (protected)             |
+| Method | Route              | Description                    |
+| ------ | ------------------ | ------------------------------ |
+| POST   | `/api/auth/signup` | Create new user account        |
+| POST   | `/api/auth/login`  | Authenticate and get JWT token |
+| POST   | `/api/auth/logout` | Logout (protected)             |
 
 #### User Endpoints (Protected - Requires JWT)
 
-| Method | Express Route    | Nitro Route | Description                    |
-| ------ | ---------------- | ----------- | ------------------------------ |
-| GET    | `/api/me`        | `/api/me`   | Get current user from database |
-| GET    | `/api/users`     | `/user`     | List all users                 |
-| GET    | `/api/users/:id` | `/user/:id` | Get user by ID                 |
-| PATCH  | `/api/users/:id` | `/user/:id` | Update user (self-update only) |
-| DELETE | `/api/users/:id` | `/user/:id` | Delete user (self-delete only) |
+| Method | Route            | Description                    |
+| ------ | ---------------- | ------------------------------ |
+| GET    | `/api/me`        | Get current user from database |
+| GET    | `/api/users`     | List all users                 |
+| GET    | `/api/users/:id` | Get user by ID                 |
+| PATCH  | `/api/users/:id` | Update user (self-update only) |
+| DELETE | `/api/users/:id` | Delete user (self-delete only) |
 
 #### Health & Info Endpoints
 
-| Method | Express Route | Nitro Route | Description         |
-| ------ | ------------- | ----------- | ------------------- |
-| GET    | `/health`     | `/health`   | Server health check |
-| GET    | `/api/`       | -           | API information     |
+| Method | Route     | Description         |
+| ------ | --------- | ------------------- |
+| GET    | `/health` | Server health check |
+| GET    | `/api/`   | API information     |
 
 ### OpenAPI Documentation
 
-Both servers provide interactive API documentation:
-
-- **Express Swagger UI**: http://localhost:3002/docs
-- **Nitro Swagger UI**: http://localhost:3004/\_swagger
-- **Nitro Scalar UI**: http://localhost:3004/\_scalar
-
-Both support the **"Authorize" button** for testing protected endpoints with JWT tokens.
+Swagger UI is at http://localhost:3002/docs outside production. Use its **"Authorize" button** to test protected endpoints with a JWT.
 
 ### Example API Requests
 
@@ -479,7 +447,7 @@ curl -X PATCH http://localhost:3002/api/users/USER_UUID \
 
 ### Database Integration
 
-Both servers use **PostgreSQL with Drizzle ORM** for type-safe database operations:
+Express uses **PostgreSQL with Drizzle ORM** for type-safe database operations:
 
 - **Connection**: Singleton pattern with `getDb()` from db-schema package
 - **Schema**: Shared `accounts` table with uuid, email, fullName, createdAt
@@ -526,7 +494,6 @@ All applications have individual Dockerfiles with multi-stage builds:
 | Service       | Port  | Dockerfile                  | Description         |
 | ------------- | ----- | --------------------------- | ------------------- |
 | **api**       | 3002  | `apps/api/Dockerfile`       | Express API server  |
-| **nitro**     | 3004  | `apps/nitro/Dockerfile`     | Nitro server        |
 | **nuxt**      | 3001  | `apps/nuxt/Dockerfile`      | Nuxt SSR frontend   |
 | **vite**      | 3000  | `apps/vite/Dockerfile`      | Vite static app     |
 | **docus**     | 3003  | `apps/docus/Dockerfile`     | Documentation site  |
@@ -559,7 +526,6 @@ All applications have individual Dockerfiles with multi-stage builds:
 - Nuxt: http://localhost:3001
 - API: http://localhost:3002
 - Docus: http://localhost:3003
-- Nitro: http://localhost:3004
 - Storybook: http://localhost:6006
 
 **OrbStack users** (automatic HTTPS domains):
@@ -569,7 +535,6 @@ If you're using OrbStack instead of Docker Desktop, containers are automatically
 - Nuxt: https://nuxt.turbo-nuxt-starter.orb.local
 - API: https://api.turbo-nuxt-starter.orb.local
 - Docus: https://docus.turbo-nuxt-starter.orb.local
-- Nitro: https://nitro.turbo-nuxt-starter.orb.local
 - Storybook: https://storybook.turbo-nuxt-starter.orb.local
 
 OrbStack provides automatic local DNS and SSL certificates for all running containers.
@@ -749,7 +714,6 @@ turbo-nuxt-starter/
 │   │   ├── package.json
 │   │   └── tsconfig.json
 │   ├── nuxt/               # Nuxt 3 frontend
-│   ├── nitro/              # Nitro server example
 │   ├── storybook/          # Component development
 │   └── vite/               # Vite + Vue 3 app
 ├── packages/
@@ -817,10 +781,9 @@ npx turbo link
 
 ### TypeScript Configuration Generation
 
-Nuxt and Nitro apps generate their TypeScript configurations at prepare time:
+Nuxt and Docus generate their TypeScript configurations at prepare time:
 
 - `apps/nuxt/.nuxt/tsconfig.json` - Generated by `nuxt prepare`
-- `apps/nitro/.nitro/tsconfig.json` - Generated by `nitro prepare`
 - `apps/docus/.nuxt/tsconfig.json` - Generated by `nuxt prepare --extends docus`
 
 **Local Development:**
@@ -831,7 +794,7 @@ Nuxt and Nitro apps generate their TypeScript configurations at prepare time:
 **CI/CD Pipelines:**
 
 - If you skip postinstall scripts (common practice with `--ignore-scripts`), you must run `turbo prepare` before typechecking
-- This ensures all `.nuxt` and `.nitro` directories are generated with proper TypeScript configurations
+- This generates the `.nuxt` directories with proper TypeScript configurations
 
 ### Example GitHub Actions Workflow
 
@@ -861,7 +824,7 @@ jobs:
       # Rebuild native modules
       - run: pnpm rebuild better-sqlite3
 
-      # Generate TypeScript configs for Nuxt/Nitro
+      # Generate TypeScript configs for Nuxt
       - run: turbo prepare
 
       # Run quality checks
@@ -881,7 +844,6 @@ turbo prepare
 
 # Or for a specific app
 pnpm --filter nuxt prepare
-pnpm --filter nitro prepare
 pnpm --filter docus prepare
 ```
 
@@ -902,7 +864,7 @@ Learn more about the power of Turborepo:
 
 If `pnpm typecheck` fails with errors about missing TypeScript configurations or cannot find auto-imported functions (`useHead`, `defineNuxtConfig`, etc.):
 
-**Cause:** The `.nuxt` and `.nitro` directories haven't been generated yet.
+**Cause:** The `.nuxt` directories haven't been generated yet.
 
 **Solution:**
 
