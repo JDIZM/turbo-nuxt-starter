@@ -35,4 +35,5 @@ COPY --from=pruner /app/out/full/ .
 EXPOSE 6006
 
 # Run Storybook in development mode
-CMD ["pnpm", "--filter=storybook", "dev"]
+# --host makes the server reachable from outside the container
+CMD ["pnpm", "--filter=storybook", "dev", "--host", "0.0.0.0"]
