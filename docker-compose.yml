@@ -8,6 +8,9 @@ services:
       args:
         NODE_ENV: production
     container_name: turbo-api-prod
+    # Docker Desktop adds this name by itself. Docker on Linux does not.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "${API_PORT:-3002}:3002"
     environment:

@@ -25,7 +25,7 @@ You need:
 
 - a Google Cloud project with billing turned on, where you are an owner
 - a hosted [Supabase](https://supabase.com/) project
-- your own copy of this repository on GitHub
+- your own copy of this repository on GitHub, [installed on your computer](./get-started#install)
 - Docker, [gcloud](https://cloud.google.com/sdk/docs/install) and Terraform 1.5 or newer
 
 ## 1. Sign in
@@ -119,11 +119,11 @@ terraform output docs_service_url
 
 In your repository, open **Settings → Secrets and variables → Actions**. Add these secrets:
 
-| Secret                           | Value                                             |
-| -------------------------------- | ------------------------------------------------- |
-| `GCP_REGION`                     | Your region                                       |
-| `GCP_WORKLOAD_IDENTITY_PROVIDER` | `terraform output workload_identity_provider`     |
-| `GCP_SERVICE_ACCOUNT`            | `terraform output github_actions_service_account` |
+| Secret                           | Value                                                  |
+| -------------------------------- | ------------------------------------------------------ |
+| `GCP_REGION`                     | Your region                                            |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | `terraform output -raw workload_identity_provider`     |
+| `GCP_SERVICE_ACCOUNT`            | `terraform output -raw github_actions_service_account` |
 
 Then open the **Variables** tab and add `GCP_PROJECT_ID`. Add it last, because this variable turns deployment on.
 
@@ -134,6 +134,8 @@ The workflow uses the default service names and image store. If you change them 
 ## Make the docs private
 
 By default anyone can read the documentation site. To let in only people you name, Google's [Identity-Aware Proxy](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run) can ask visitors to sign in with a Google account first.
+
+If your project is not part of a Google Cloud organisation, or if you invite people from outside it, set up the sign-in page once in the Google Cloud console first. Google's guide has the steps.
 
 1. Create the account that the proxy uses:
 
@@ -150,8 +152,6 @@ By default anyone can read the documentation site. To let in only people you nam
 
 3. Run `terraform apply`.
 4. Open the site in a private browser window. Google should ask you to sign in. Then check that an account you did not name is refused.
-
-If your project is not part of a Google Cloud organisation, or if you invite people from outside it, set up the sign-in page once in the Google Cloud console first. Google's guide above has the steps.
 
 To make the site public again, remove the setting and run `terraform apply`.
 
