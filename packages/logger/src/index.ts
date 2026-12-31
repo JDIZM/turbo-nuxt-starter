@@ -1,4 +1,4 @@
-import pino, { type Logger, type LoggerOptions } from "pino"
+import pino, { type DestinationStream, type Logger, type LoggerOptions } from "pino"
 
 /**
  * Log levels
@@ -32,8 +32,9 @@ function getPrettyTransport() {
 
 /**
  * Create a Pino logger instance
+ * @param destination - Where to write JSON lines. Defaults to stdout, pretty-printed in development.
  */
-export function createLogger(config: LoggerConfig = {}): Logger {
+export function createLogger(config: LoggerConfig = {}, destination?: DestinationStream): Logger {
   const {
     level = "info",
     pretty = process.env.NODE_ENV !== "production",
@@ -45,7 +46,18 @@ export function createLogger(config: LoggerConfig = {}): Logger {
     level,
     name,
     redact: {
-      paths: ["password", "token", "accessToken", "refreshToken", "authorization", ...redact],
+      paths: [
+        "password",
+        "token",
+        "accessToken",
+        "refreshToken",
+        "authorization",
+        // The request logger writes every header.
+        "req.headers.authorization",
+        "req.headers.cookie",
+        'res.headers["set-cookie"]',
+        ...redact,
+      ],
       censor: "[REDACTED]",
     },
     serializers: {
@@ -54,6 +66,10 @@ export function createLogger(config: LoggerConfig = {}): Logger {
       err: pino.stdSerializers.err,
     },
     timestamp: pino.stdTimeFunctions.isoTime,
+  }
+
+  if (destination) {
+    return pino(options, destination)
   }
 
   if (pretty) {

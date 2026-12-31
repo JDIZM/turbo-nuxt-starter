@@ -46,6 +46,7 @@ The API will be available at `http://localhost:3002`
 - `pnpm start` - Start production server
 - `pnpm lint` - Run ESLint
 - `pnpm typecheck` - Run TypeScript type checking
+- `pnpm test:unit` - Test the API on an in-memory database
 
 ## API Endpoints
 
@@ -56,7 +57,7 @@ The API will be available at `http://localhost:3002`
 ### API Routes
 
 - `GET /api` - API information
-- `GET /api/users` - Example users endpoint
+- `GET /api/users/:id` - Your own account (signed in)
 
 ## Project Structure
 
@@ -65,7 +66,8 @@ apps/api/
 ├── src/
 │   ├── routes/          # API route handlers
 │   ├── middleware/      # Custom middleware (future)
-│   └── server.ts        # Main server file
+│   ├── app.ts           # Express app: middleware and routes
+│   └── server.ts        # Starts the app
 ├── package.json
 ├── tsconfig.json
 ├── .eslintrc.js
@@ -79,6 +81,7 @@ See `.env.example` for all available environment variables:
 - `API_PORT` - Server port (default: 3002)
 - `NODE_ENV` - Environment (development/production)
 - `CORS_ORIGIN` - CORS allowed origin (default: http://localhost:3001)
+- `TRUST_PROXY` - Number of proxies in front of the API, for rate limits (Cloud Run: 1)
 
 ### Supabase Configuration
 
@@ -91,8 +94,7 @@ This API uses Supabase for authentication with support for both new and legacy k
 
 **JWT Verification**:
 
-- `SUPABASE_AUTH_JWT_SECRET` - Used for token verification
-- Auth uses `supabase.auth.getClaims()` which automatically:
+- No secret needed. Auth uses `supabase.auth.getClaims()` which automatically:
   - With asymmetric keys: Verifies locally using Web Crypto API (fast, secure)
   - With symmetric keys: Falls back to Auth server call
 
@@ -102,7 +104,7 @@ This API uses Supabase for authentication with support for both new and legacy k
 # Start Supabase and get new keys
 supabase start
 
-# Get all credentials including JWT_SECRET
+# Get all credentials
 supabase status -o env
 ```
 

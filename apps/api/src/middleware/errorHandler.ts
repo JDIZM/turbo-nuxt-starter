@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express"
-import { HttpStatusCode, apiResponse } from "helpers"
+import { ErrorCode, HttpError, HttpErrors, apiResponse, type HttpStatusCodeType } from "helpers"
 import { logger } from "logger"
 
 /**
@@ -23,9 +23,25 @@ export const errorHandler = (
   // import * as Sentry from "@sentry/node"
   // Sentry.captureException(err)
 
-  // Use apiResponse helper to format error response
-  // Falls back to INTERNAL_SERVER_ERROR if error doesn't have a status code
-  const response = apiResponse.error(err, HttpStatusCode.INTERNAL_SERVER_ERROR)
+  // The body parser marks a client mistake (malformed JSON, a body too large) with expose and a 4xx
+  // status. Express gives a path it cannot decode a URIError with status 400.
+  const { status = 500, expose } = err as { status?: number; expose?: boolean }
+
+  let httpError: HttpError
+  if (err instanceof HttpError) {
+    httpError = err
+  } else if ((expose || err instanceof URIError) && status < 500) {
+    httpError = new HttpError(
+      status as HttpStatusCodeType,
+      "Invalid request",
+      ErrorCode.INVALID_INPUT
+    )
+  } else {
+    // Any other message can hold a failed query with its values, so it stays in the log.
+    httpError = HttpErrors.InternalError()
+  }
+
+  const response = apiResponse.error(httpError)
 
   res.status(response.code).send(response)
 }

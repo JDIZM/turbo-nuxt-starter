@@ -37,19 +37,6 @@ export async function createDbAccount(account: NewAccount): Promise<string> {
 }
 
 /**
- * Get all accounts from the database
- * @returns Array of all accounts
- */
-export async function getAccounts(): Promise<Account[]> {
-  const db = getDb()
-  const result = await db.select().from(accounts)
-
-  logger.debug(`Retrieved ${result.length} accounts`)
-
-  return result
-}
-
-/**
  * Get a single account by UUID
  * @param uuid - Account UUID
  * @returns Account or null if not found
@@ -89,7 +76,7 @@ export async function updateAccount(
   const result = response[0]
 
   if (!result) {
-    throw HttpErrors.NotFound(`Account with UUID ${uuid} not found`)
+    throw HttpErrors.NotFound(`Account with UUID ${uuid}`)
   }
 
   logger.info(`Updated account: ${uuid}`)
@@ -109,7 +96,7 @@ export async function deleteAccount(uuid: string): Promise<string> {
   const result = response[0]
 
   if (!result) {
-    throw HttpErrors.NotFound(`Account with UUID ${uuid} not found`)
+    throw HttpErrors.NotFound(`Account with UUID ${uuid}`)
   }
 
   logger.info(`Deleted account: ${uuid}`)

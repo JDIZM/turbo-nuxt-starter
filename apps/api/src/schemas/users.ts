@@ -9,8 +9,8 @@ export const UserParamsSchema = z.object({
 
 /**
  * Schema for updating user account
+ * No email: it belongs to Supabase Auth. Here a user could take the address of someone else.
  */
 export const UpdateUserSchema = z.object({
-  email: z.email().optional(),
-  fullName: z.string().min(1).optional(),
+  fullName: z.string().min(1).max(255),
 })

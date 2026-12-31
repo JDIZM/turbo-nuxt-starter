@@ -70,6 +70,12 @@ resource "google_cloud_run_v2_service" "api" {
         value = "info"
       }
 
+      # Cloud Run puts one proxy in front of the API. Add 1 for a load balancer.
+      env {
+        name  = "TRUST_PROXY"
+        value = "1"
+      }
+
       env {
         name  = "CORS_ORIGIN"
         value = var.nuxt_domain != "" ? "https://${var.nuxt_domain}" : "*"
@@ -100,16 +106,6 @@ resource "google_cloud_run_v2_service" "api" {
         value_source {
           secret_key_ref {
             secret  = google_secret_manager_secret.supabase_anon_key.secret_id
-            version = "latest"
-          }
-        }
-      }
-
-      env {
-        name = "SUPABASE_AUTH_JWT_SECRET"
-        value_source {
-          secret_key_ref {
-            secret  = google_secret_manager_secret.supabase_jwt_secret.secret_id
             version = "latest"
           }
         }

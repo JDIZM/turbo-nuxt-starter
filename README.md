@@ -154,7 +154,6 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
    # - DATABASE_URL (local database URL)
    # - SUPABASE_PUBLISHABLE_KEY
    # - SUPABASE_SECRET_KEY
-   # - SUPABASE_AUTH_JWT_SECRET
    ```
 
 3. **(Optional) Add app-specific configuration:**
@@ -200,8 +199,15 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
 
 ```bash
 # Check the shell DATABASE_URL first. Drizzle defaults to localhost:54322.
-pnpm --filter db-schema run migrate:push
+pnpm --filter db-schema run migrate
 ```
+
+After you change `packages/db-schema/src/schema.ts`, run `pnpm --filter db-schema run migrate:create`
+and commit the new file in `packages/db-schema/drizzle/`. End every table with `.enableRLS()`: Supabase
+serves the public schema over its own API, and a test fails if a table has no row-level security.
+
+If you created the tables earlier with `migrate:push`, `migrate` stops because they already
+exist. On a local database, reset it first with `supabase db reset` or `pnpm docker:reset`.
 
 ### Seed Test Accounts (Optional)
 
@@ -249,7 +255,7 @@ curl http://localhost:3002/api/me \
 ### How Auth Works
 
 - **Supabase Auth** handles passwords, JWT tokens, sessions
-- **Both APIs** verify JWT tokens using `supabase.auth.getClaims()`
+- **The API** verifies JWT tokens using `supabase.auth.getClaims()`
   - With asymmetric keys: Local verification using Web Crypto API (fast, offline)
   - With symmetric keys: Falls back to Auth server verification
 - **Account UUID** matches Supabase Auth user ID (synced on signup)
@@ -266,9 +272,6 @@ supabase stop
 
 # Reset database (WARNING: deletes all data)
 supabase db reset
-
-# Generate migration from schema changes
-supabase db diff -f migration_name
 ```
 
 ## What's inside?
@@ -363,8 +366,7 @@ pnpm build
 | Method | Route            | Description                    |
 | ------ | ---------------- | ------------------------------ |
 | GET    | `/api/me`        | Get current user from database |
-| GET    | `/api/users`     | List all users                 |
-| GET    | `/api/users/:id` | Get user by ID                 |
+| GET    | `/api/users/:id` | Get user (own account only)    |
 | PATCH  | `/api/users/:id` | Update user (self-update only) |
 | DELETE | `/api/users/:id` | Delete user (self-delete only) |
 
@@ -411,7 +413,7 @@ Response includes JWT token:
   "code": 200,
   "data": {
     "user": { "id": "...", "email": "..." },
-    "session": { "access_token": "eyJ...", "expires_in": 3600 },
+    "session": { "access_token": "eyJ...", "refresh_token": "...", "expires_in": 3600 },
     "message": "Sign in successful"
   }
 }
@@ -424,13 +426,6 @@ curl http://localhost:3002/api/me \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
-#### List Users (Protected)
-
-```bash
-curl http://localhost:3002/api/users \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
-```
-
 #### Update User (Protected - Self-Update Only)
 
 ```bash
@@ -438,12 +433,11 @@ curl -X PATCH http://localhost:3002/api/users/USER_UUID \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "fullName": "Jane Doe Updated",
-    "email": "updated@example.com"
+    "fullName": "Jane Doe Updated"
   }'
 ```
 
-**Authorization Pattern**: Users can only update or delete their own accounts. Attempting to modify another user's account returns `403 Forbidden`.
+**Authorization Pattern**: Users can only read, update or delete their own account. Another user's account returns `403 Forbidden`. There is no route that lists users: add one with your own admin check. The sign-in email belongs to Supabase Auth, so this API does not change it.
 
 ### Database Integration
 
@@ -451,7 +445,7 @@ Express uses **PostgreSQL with Drizzle ORM** for type-safe database operations:
 
 - **Connection**: Singleton pattern with `getDb()` from db-schema package
 - **Schema**: Shared `accounts` table with uuid, email, fullName, createdAt
-- **Migrations**: `pnpm --filter db-schema run migrate:push` applies schema changes
+- **Migrations**: `pnpm --filter db-schema run migrate` applies the files in `packages/db-schema/drizzle/`
 - **Seeding**: `pnpm --filter api run seed` populates test data
 - **Studio**: `pnpm --filter db-schema run studio` opens Drizzle Studio for visual database management
 
@@ -586,7 +580,6 @@ cp .env.example .env
 # Get from: supabase status -o env
 SUPABASE_URL=http://localhost:54321
 SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_AUTH_JWT_SECRET=your-jwt-secret
 ```
 
 **Note**: `DATABASE_URL` is the connection string used by application code. Individual `POSTGRES_*` vars configure the PostgreSQL container in `docker-compose.db.yml`.
@@ -710,7 +703,8 @@ turbo-nuxt-starter/
 │   ├── api/                 # Express.js API server
 │   │   ├── src/
 │   │   │   ├── routes/      # API routes
-│   │   │   └── server.ts    # Main server file
+│   │   │   ├── app.ts       # Express app
+│   │   │   └── server.ts    # Starts the app
 │   │   ├── package.json
 │   │   └── tsconfig.json
 │   ├── nuxt/               # Nuxt 3 frontend

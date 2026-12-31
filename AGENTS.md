@@ -67,8 +67,8 @@ pnpm docker:db         # just Postgres
 Database (from `packages/db-schema`):
 
 ```bash
-pnpm migrate:create    # drizzle-kit generate
-pnpm migrate:push      # drizzle-kit push
+pnpm migrate:create    # write a migration file from src/schema.ts
+pnpm migrate           # apply the files in drizzle/
 pnpm studio            # drizzle-kit studio
 ```
 
@@ -97,7 +97,8 @@ pnpm studio            # drizzle-kit studio
 - Schemas live in `packages/api-types` (Zod → OpenAPI via `@asteasolutions/zod-to-openapi`).
 - DB access through `packages/db-schema` (Drizzle + `pg`).
 - Throw `HttpError` from `packages/helpers` for predictable error responses.
-- Auth via Supabase + JWT (`jsonwebtoken`, `cookie-parser`).
+- Supabase checks each access token (`auth.getClaims`). Users can reach only their own account.
+- Tests run the real app on an in-memory Postgres (`src/__tests__/app.test.ts`).
 
 ### Frontend (`apps/nuxt`)
 

@@ -19,9 +19,9 @@ services:
       - SUPABASE_SECRET_KEY=${SUPABASE_SECRET_KEY:-}
       # Legacy keys - Fallback if new keys not provided
       - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
-      - SUPABASE_AUTH_JWT_SECRET=${SUPABASE_AUTH_JWT_SECRET}
       - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@host.docker.internal:54322/postgres}
       - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:${NUXT_PORT:-3001}}
+      - TRUST_PROXY=${TRUST_PROXY:-}
       - LOG_LEVEL=${LOG_LEVEL:-info}
     restart: unless-stopped
     networks:

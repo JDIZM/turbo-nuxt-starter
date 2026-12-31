@@ -8,7 +8,6 @@ function render(file, ports) {
   const env = {
     PATH: process.env.PATH,
     HOME: process.env.HOME,
-    SUPABASE_AUTH_JWT_SECRET: "fixture",
     ...ports,
   }
   return JSON.parse(execFileSync("docker", args, { env })).services

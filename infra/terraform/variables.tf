@@ -112,13 +112,6 @@ variable "supabase_anon_key" {
   default     = ""
 }
 
-variable "supabase_jwt_secret" {
-  description = "Supabase JWT secret for auth verification"
-  type        = string
-  sensitive   = true
-  default     = ""
-}
-
 # GitHub configuration
 variable "github_owner" {
   description = "GitHub repository owner (user or organization)"
