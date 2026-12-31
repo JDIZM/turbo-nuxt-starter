@@ -118,7 +118,8 @@ pnpm run setup
 ```
 
 Continue below to configure auth and review the local schema before running `pnpm dev`.
-For database-only work without Supabase, use `pnpm docker:db`. Both options use port 54322.
+For database-only work without Supabase, use `pnpm docker:db`. The copied `.env` already matches
+it, so leave the values as they are. Sign-in does not work without Supabase. Both options use port 54322.
 
 ## 🔐 Supabase Local Development
 
@@ -153,10 +154,8 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
    supabase status -o env
 
    # Copy these to root .env:
-   # - DATABASE_URL (local database URL)
    # - SUPABASE_PUBLISHABLE_KEY
    # - SUPABASE_SECRET_KEY
-   # - SUPABASE_AUTH_JWT_SECRET
    ```
 
 3. **(Optional) Add app-specific configuration:**
@@ -369,7 +368,6 @@ This monorepo provides **two API server options**:
 
 - Both use identical workspace packages (api-types, db-schema, helpers, logger)
 - Same authentication flow (Supabase JWT verification)
-- Identical response formats and error handling
 - Complete database-backed CRUD operations with PostgreSQL + Drizzle ORM
 
 ### API Endpoints
@@ -724,11 +722,8 @@ docker-compose build
 
 **Issue: Port already in use**
 
-```bash
-# Change ports in .env file
-API_PORT=3012
-NUXT_PORT=3011
-```
+Change the ports in `.env`, then update the two addresses that depend on them. See
+[Custom Docker ports](#custom-docker-ports).
 
 **Issue: Services can't connect to database**
 
