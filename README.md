@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="" width="96">
+
 # Turbo Nuxt Starter - Turborepo + Nuxt 4 + Vue 3 Monorepo
 
 This TypeScript workspace pairs Nuxt 4 and Vue 3 with Express, PostgreSQL and Supabase.
@@ -946,8 +948,8 @@ The Cloud Run configuration targets Express, Nuxt and Docus. This is a deploymen
 guide for a project you control. A hosted deployment has not been verified here.
 
 1. Follow the [infrastructure guide](infra/README.md) for authentication and state setup.
-   Replace the example bucket in [versions.tf](infra/terraform/versions.tf) with your own
-   before running Terraform. Check the project, region and repository name.
+   Create your own state bucket and pass its name to `terraform init`, as the guide shows.
+   Check the project, region and repository name.
 2. The [registry](infra/terraform/main.tf) must exist before the first image push.
    On a new project, initialise Terraform in `infra/terraform` and review a bootstrap plan
    for `google_artifact_registry_repository.containers` and its API dependencies.
@@ -955,8 +957,8 @@ guide for a project you control. A hosted deployment has not been verified here.
 3. From the repository root, build and push all three images using the guide.
    Review the full Terraform plan before applying it. Configure the database and
    Supabase settings and check the deployed API at `/health` before connecting Nuxt.
-4. Configure the workflow secrets below before using GitHub Actions. The
-   [deployment workflow](.github/workflows/deploy.yml) can deploy changed services
+4. Add the workflow secrets and the variable below before using GitHub Actions. The
+   [deployment workflow](.github/workflows/deploy.yml) can then deploy changed services
    on pushes to main or selected services on manual dispatch.
 
 ### Monthly cost
@@ -980,16 +982,21 @@ No monthly hosted bill has been measured for this starter.
 ### CI/CD Workflows
 
 - **ci.yml** - Runs on all PRs: lint, typecheck, test, build
-- **deploy.yml** - Runs on main: build images, deploy to Cloud Run
+- **deploy.yml** - Runs on main: build images, deploy to Cloud Run. Skipped until you set the `GCP_PROJECT_ID` variable
 
-### GitHub Secrets Required
+### GitHub Settings Required
+
+Add these under Settings → Secrets and variables → Actions. Add the secrets first: the variable turns deployment on.
 
 | Secret                           | Description             |
 | -------------------------------- | ----------------------- |
-| `GCP_PROJECT_ID`                 | Your GCP project ID     |
 | `GCP_REGION`                     | e.g., `europe-west1`    |
 | `GCP_WORKLOAD_IDENTITY_PROVIDER` | From `terraform output` |
 | `GCP_SERVICE_ACCOUNT`            | From `terraform output` |
+
+| Variable         | Description         |
+| ---------------- | ------------------- |
+| `GCP_PROJECT_ID` | Your GCP project ID |
 
 ### Documentation
 

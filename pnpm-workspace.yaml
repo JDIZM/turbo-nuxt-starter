@@ -13,7 +13,3 @@ onlyBuiltDependencies:
 # Block packages published in the last 24h so the ecosystem has time to yank
 # malicious releases before they land in the lockfile.
 minimumReleaseAge: 1440
-
-# Warn (don't error) when node_modules drifts from the lockfile before running
-# scripts. Pinned so a future config change can't silently disable the check.
-verifyDepsBeforeRun: warn

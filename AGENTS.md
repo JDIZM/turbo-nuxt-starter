@@ -9,8 +9,6 @@ Turborepo monorepo: **Nuxt 4 + Vue 3** frontend, **Express** and **Nitro** backe
 **Drizzle ORM**, Supabase for auth, Storybook for component dev, Docus for docs, Docker + GCP Cloud
 Run for deploys.
 
-Flagship status: this is the most-used starter template. Treat changes as load-bearing.
-
 ## Workspace Layout
 
 ```
@@ -29,7 +27,7 @@ packages/
   logger/            Pino logger (+ pino-pretty dev)
   tailwind-config/   Shared Tailwind v4 config
   tsconfig/          Shared TS configs
-  ui/                Vue 3 component library (atoms/molecules)
+  ui/                Vue 3 component library (src/components)
 ```
 
 ### Dependency direction
@@ -81,7 +79,7 @@ pnpm studio            # drizzle-kit studio
 
 1. Scaffold under `apps/<name>/` with its own `package.json`, `tsconfig.json`, `eslint.config.js`.
 2. Set `"engines": { "node": ">=22" }` and add `"name"` matching the directory.
-3. Extend a preset from `packages/eslint-config-custom` (e.g. `./nuxt.js`).
+3. Extend a preset from `packages/eslint-config-custom` (e.g. `eslint-config-custom/nuxt`).
 4. Extend the appropriate config from `packages/tsconfig`.
 5. Reference workspace packages as `"<name>": "workspace:*"`.
 6. Add pipeline tasks to `turbo.json` only if non-default behavior is needed.
@@ -113,7 +111,7 @@ pnpm studio            # drizzle-kit studio
 
 - **Do not** add `vue-router` explicitly to the Nuxt app — Nuxt ships it.
 - **Do not** pin Storybook deps to alpha versions; use stable `^9.1.x`.
-- Keep `engines.node` aligned to `>=22` across every `package.json`.
+- Where a `package.json` sets `engines.node`, keep it at `>=22` to match the root.
 - `minimumReleaseAge: 1440` in `pnpm-workspace.yaml` blocks sub-24h-old releases — expected.
 - `onlyBuiltDependencies` gates which packages can run install scripts (pnpm 10 supply-chain
   hardening). Add to this list, never disable globally.
