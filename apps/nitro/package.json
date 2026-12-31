@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "nitro build",
-    "dev": "nitro dev",
+    "dev": "nitro dev --port 3004",
     "postinstall": "nitro prepare",
     "prepare": "nitro prepare",
     "preview": "node .output/server/index.mjs",

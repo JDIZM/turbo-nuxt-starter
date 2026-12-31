@@ -70,23 +70,18 @@ if command -v supabase &> /dev/null; then
         supabase start
         echo "✅ Supabase started"
         echo ""
-        echo "📋 Copy these credentials to your .env file:"
-        supabase status
     fi
 else
     echo "⚠️ Supabase CLI not found. Install with: brew install supabase/tap/supabase"
     echo "   Or use docker-compose.db.yml for a standalone PostgreSQL database."
 fi
 
-# Run migrations
 echo ""
-echo "🔄 Running database migrations..."
-pnpm --filter=db-schema run db:push || echo "⚠️ Migrations skipped (may need Supabase running)"
-
-echo ""
-echo "=========================================="
-echo "✅ Development environment is ready!"
-echo "=========================================="
+echo "Dependencies installed. Before starting the apps:"
+echo "  Configure local Supabase credentials in .env for authentication."
+echo "  Confirm the local database is running and check DATABASE_URL in your shell."
+echo "  Drizzle defaults to localhost:54322. Review schema changes with:"
+echo "  pnpm --filter db-schema run migrate:push"
 echo ""
 echo "Available commands:"
 echo "  pnpm dev           - Start all apps in development mode"

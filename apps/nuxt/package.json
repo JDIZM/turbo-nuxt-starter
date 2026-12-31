@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@headlessui/vue": "^1.7.22",
-    "@nuxt/image": "^1.7.0",
+    "@nuxt/image": "2.0.0",
     "@pinia/nuxt": "^0.5.1",
     "ipx": "^3.0.1",
     "pinia": "^2.1.7",

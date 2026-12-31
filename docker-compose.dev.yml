@@ -21,14 +21,14 @@ services:
       - "${API_PORT:-3002}:3002"
     environment:
       - NODE_ENV=development
-      - API_PORT=${API_PORT:-3002}
+      - API_PORT=3002
       - SUPABASE_URL=${SUPABASE_URL:-http://host.docker.internal:54321}
       - SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY:-}
       - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
       - SUPABASE_SECRET_KEY=${SUPABASE_SECRET_KEY:-}
       - SUPABASE_AUTH_JWT_SECRET=${SUPABASE_AUTH_JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
       - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@host.docker.internal:54322/postgres}
-      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:3001,http://localhost:3000}
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:${NUXT_PORT:-3001},http://localhost:3000}
       - LOG_LEVEL=${LOG_LEVEL:-debug}
     volumes:
       - ./apps/api/src:/app/apps/api/src:ro
@@ -50,8 +50,11 @@ services:
       - "${NUXT_PORT:-3001}:3001"
     environment:
       - NODE_ENV=development
-      - PORT=${NUXT_PORT:-3001}
-      - NUXT_PUBLIC_API_BASE=http://localhost:${API_PORT:-3002}
+      - PORT=3001
+      - NUXT_PUBLIC_DOCS_URL=http://localhost:${DOCUS_PORT:-${DOCS_PORT:-3003}}
+      - NUXT_PUBLIC_STORYBOOK_URL=http://localhost:${STORYBOOK_PORT:-6006}
+      - NUXT_API_BASE=${NUXT_API_BASE:-http://api:3002}
+      - NUXT_PUBLIC_API_BASE=${NUXT_PUBLIC_API_BASE:-http://localhost:${API_PORT:-3002}}
     volumes:
       - ./apps/nuxt:/app/apps/nuxt:ro
       - ./packages/ui/src:/app/packages/ui/src:ro
@@ -70,10 +73,10 @@ services:
       target: dev
     container_name: turbo-docus-dev
     ports:
-      - "${DOCUS_PORT:-3003}:3003"
+      - "${DOCUS_PORT:-${DOCS_PORT:-3003}}:3003"
     environment:
       - NODE_ENV=development
-      - PORT=${DOCUS_PORT:-3003}
+      - PORT=3003
     volumes:
       - ./apps/docus:/app/apps/docus:ro
       - /app/apps/docus/node_modules

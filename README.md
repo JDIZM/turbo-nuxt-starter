@@ -2,7 +2,18 @@
 
 # Turbo Nuxt Starter - Turborepo + Nuxt 4 + Vue 3 Monorepo
 
-A production-ready **Turborepo monorepo starter** template for building modern full-stack applications with **Nuxt 4**, **Vue 3**, Express/Nitro APIs, and PostgreSQL. Perfect for developers looking for a comprehensive **TypeScript monorepo** with component libraries, documentation, and production-grade infrastructure.
+This TypeScript workspace pairs Nuxt 4 and Vue 3 with Express, PostgreSQL and Supabase.
+It also includes a separate Nitro API, Storybook, Vite and Docus.
+
+```text
+Browser ──► Nuxt dashboard ──► Express API ──► PostgreSQL via Drizzle
+   │                               │
+   └──────► Express API            └────────► Supabase Auth
+            (browser retry)
+```
+
+The dashboard checks Express during server rendering. A retry runs in the browser.
+Nitro exposes a separate API and has its own response format.
 
 ## 🚀 Features
 
@@ -28,7 +39,7 @@ A production-ready **Turborepo monorepo starter** template for building modern f
 - **PostgreSQL + Drizzle ORM** - Type-safe database with migrations and seed data
 - **Zod Validation** - Runtime schema validation with auto-generated TypeScript types
 
-### Production-Ready Infrastructure
+### Infrastructure
 
 - **Docker Support** - Multi-stage builds with BuildKit caching and turbo prune
 - **GCP Cloud Run** - Terraform infrastructure with Workload Identity Federation
@@ -85,8 +96,8 @@ PostgreSQL + Drizzle ORM setup with migrations, seeds, and type-safe queries. Su
 
 ### Prerequisites
 
-- \*\*Node.js 22+ (LTS) - [Download](https://nodejs.org/)
-- **Corepack** - Package manager version manager (included with Node.js 16+)
+- **Node.js 22+ (LTS)** - [Download](https://nodejs.org/)
+- **Corepack** - Package manager version manager
 - **Docker** (for database) - [Get Docker](https://docs.docker.com/get-docker/)
 
 Enable Corepack if not already enabled:
@@ -99,29 +110,16 @@ corepack enable
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/turbo-nuxt-starter.git
+git clone https://github.com/JDIZM/turbo-nuxt-starter.git
 cd turbo-nuxt-starter
 
-# Install dependencies
-pnpm install
-
-# Rebuild native modules (required for Docus/better-sqlite3)
-pnpm rebuild better-sqlite3
-
-# Copy environment variables
-cp .env.example .env
-
-# Start PostgreSQL with Docker
-docker-compose up -d postgres
-
-# Run database migrations
-cd packages/db-schema
-pnpm migrate:push
-cd ../..
-
-# Start all apps
-pnpm dev
+# Install dependencies and start local Supabase if the CLI is installed
+pnpm run setup
 ```
+
+Continue below to configure auth and review the local schema before running `pnpm dev`.
+For database-only work without Supabase, use `pnpm docker:db`. The copied `.env` already matches
+it, so leave the values as they are. Sign-in does not work without Supabase. Both options use port 54322.
 
 ## 🔐 Supabase Local Development
 
@@ -129,11 +127,11 @@ This starter includes **Supabase authentication** with local Docker development.
 
 The `supabase/` directory at the root contains the Supabase CLI configuration shared by all apps.
 
-### Start Supabase
+### Start Supabase if setup did not start it
 
 ```bash
-# Install Supabase CLI (if not already installed)
-pnpm add -g supabase
+# Install Supabase CLI with Homebrew if needed
+brew install supabase/tap/supabase
 
 # Start local Supabase stack from root (PostgreSQL, Auth, Storage, etc.)
 supabase start
@@ -143,7 +141,7 @@ supabase start
 
 This monorepo uses a **single root `.env` file** for all shared configuration.
 
-1. **Copy the example file:**
+1. **If you skipped setup and have no .env yet, copy the example:**
 
    ```bash
    cp .env.example .env
@@ -156,10 +154,8 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
    supabase status -o env
 
    # Copy these to root .env:
-   # - DATABASE_URL (replace <YOUR_SUPABASE_PASSWORD>)
    # - SUPABASE_PUBLISHABLE_KEY
    # - SUPABASE_SECRET_KEY
-   # - SUPABASE_JWT_SECRET
    ```
 
 3. **(Optional) Add app-specific configuration:**
@@ -205,15 +201,14 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
 ### Run Database Migrations
 
 ```bash
-cd packages/db-schema
-pnpm migrate:push
+# Check the shell DATABASE_URL first. Drizzle defaults to localhost:54322.
+pnpm --filter db-schema run migrate:push
 ```
 
 ### Seed Test Accounts (Optional)
 
 ```bash
-cd apps/api
-pnpm seed
+pnpm --filter api run seed
 ```
 
 This creates 3 test accounts in Supabase Auth + database:
@@ -346,7 +341,7 @@ pnpm dev:api
 pnpm dev:web
 
 # Start Storybook
-pnpm --filter storybook storybook
+pnpm --filter storybook run dev
 ```
 
 ### Build
@@ -359,7 +354,7 @@ pnpm build
 
 ### Dual Server Architecture
 
-This monorepo provides **two production-ready API server options**:
+This monorepo provides **two API server options**:
 
 | Feature        | Express (Port 3002)              | Nitro (Port 3004)                 |
 | -------------- | -------------------------------- | --------------------------------- |
@@ -373,7 +368,6 @@ This monorepo provides **two production-ready API server options**:
 
 - Both use identical workspace packages (api-types, db-schema, helpers, logger)
 - Same authentication flow (Supabase JWT verification)
-- Identical response formats and error handling
 - Complete database-backed CRUD operations with PostgreSQL + Drizzle ORM
 
 ### API Endpoints
@@ -487,9 +481,9 @@ Both servers use **PostgreSQL with Drizzle ORM** for type-safe database operatio
 
 - **Connection**: Singleton pattern with `getDb()` from db-schema package
 - **Schema**: Shared `accounts` table with uuid, email, fullName, createdAt
-- **Migrations**: `pnpm db:migrate` applies schema changes
-- **Seeding**: `pnpm db:seed` populates test data
-- **Studio**: `pnpm db:studio` opens Drizzle Studio for visual database management
+- **Migrations**: `pnpm --filter db-schema run migrate:push` applies schema changes
+- **Seeding**: `pnpm --filter api run seed` populates test data
+- **Studio**: `pnpm --filter db-schema run studio` opens Drizzle Studio for visual database management
 
 Database connection details:
 
@@ -630,6 +624,21 @@ SUPABASE_AUTH_JWT_SECRET=your-jwt-secret
 
 **Note**: `DATABASE_URL` is the connection string used by application code. Individual `POSTGRES_*` vars configure the PostgreSQL container in `docker-compose.db.yml`.
 
+### Custom Docker ports
+
+Compose publishes host ports while the apps keep their internal ports. For example,
+set `API_PORT=13002` and `NUXT_PORT=13001` to open the dashboard on
+`http://localhost:13001`. In a copied `.env`, update `NUXT_PUBLIC_API_BASE` to
+`http://localhost:13002` and include `http://localhost:13001` in `CORS_ORIGIN`.
+If you omit both settings, Compose derives them from the host ports.
+
+Inside Compose, Nuxt uses `NUXT_API_BASE` (default `http://api:3002`) for server requests.
+If you use another API, configure both addresses to reach the same service.
+Dashboard links follow `DOCS_PORT` and `STORYBOOK_PORT`. Development Compose also
+accepts the older `DOCUS_PORT` setting, which takes precedence over `DOCS_PORT`.
+The production Express server offers `/health` and disables Swagger.
+Run `node --test scripts/compose-ports.test.mjs` to check the mappings with Docker Compose.
+
 ### Docker Networking
 
 **Important**: Docker containers cannot access `localhost` - it refers to the container itself, not your host machine.
@@ -713,11 +722,8 @@ docker-compose build
 
 **Issue: Port already in use**
 
-```bash
-# Change ports in .env file
-API_PORT=3012
-NUXT_PORT=3011
-```
+Change the ports in `.env`, then update the two addresses that depend on them. See
+[Custom Docker ports](#custom-docker-ports).
 
 **Issue: Services can't connect to database**
 
@@ -933,25 +939,30 @@ The rebuild command will compile the module correctly for your environment.
 
 ## Deployment
 
-This monorepo includes complete infrastructure for deploying to **GCP Cloud Run**.
+The Cloud Run configuration targets Express, Nuxt and Docus. This is a deployment
+guide for a project you control. A hosted deployment has not been verified here.
 
-### Quick Deployment
+1. Follow the [infrastructure guide](infra/README.md) for authentication and state setup.
+   Create your own state bucket and pass its name to `terraform init`, as the guide shows.
+   Check the project, region and repository name.
+2. The [registry](infra/terraform/main.tf) must exist before the first image push.
+   On a new project, initialise Terraform in `infra/terraform` and review a bootstrap plan
+   for `google_artifact_registry_repository.containers` and its API dependencies.
+   Provision those resources before the image steps in the guide.
+3. From the repository root, build and push all three images using the guide.
+   Review the full Terraform plan before applying it. Configure the database and
+   Supabase settings and check the deployed API at `/health` before connecting Nuxt.
+4. Add the workflow secrets and the variable below before using GitHub Actions. The
+   [deployment workflow](.github/workflows/deploy.yml) can then deploy changed services
+   on pushes to main or selected services on manual dispatch.
 
-```bash
-# 1. Configure Terraform
-cd infra/terraform
-cp terraform.tfvars.example terraform.tfvars
-# Edit terraform.tfvars with your GCP project ID
+### Monthly cost
 
-# 2. Apply infrastructure (create the state bucket first, see infra/README.md)
-terraform init -backend-config="bucket=YOUR_GCP_PROJECT_ID-turbo-tfstate"
-terraform apply
-
-# 3. Push images
-gcloud auth configure-docker europe-west1-docker.pkg.dev
-docker build -f apps/api/Dockerfile -t europe-west1-docker.pkg.dev/PROJECT/turbo-repo/api:latest .
-docker push europe-west1-docker.pkg.dev/PROJECT/turbo-repo/api:latest
-```
+Running only local containers and local Supabase uses no paid cloud resources.
+For a hosted estimate, use the [Google Cloud calculator](https://cloud.google.com/products/calculator)
+for the three services, image storage, logs and network traffic. Include the
+[Supabase plan](https://supabase.com/pricing) for the database and authentication.
+No monthly hosted bill has been measured for this starter.
 
 ### What's Included
 
