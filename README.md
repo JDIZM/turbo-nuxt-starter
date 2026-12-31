@@ -23,7 +23,7 @@ It is for developers who want a working example of a TypeScript monorepo with Vu
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org/) 22 or newer, [Docker](https://docs.docker.com/get-docker/) and the [Supabase command line tool](https://supabase.com/docs/guides/local-development/cli/getting-started). You do not need a Supabase account.
+You need [Node.js](https://nodejs.org/) 22 or 24, [Docker](https://docs.docker.com/get-docker/) and the [Supabase command line tool](https://supabase.com/docs/guides/local-development/cli/getting-started). You do not need a Supabase account.
 
 1. Get the code. Then install it and start Supabase:
 
@@ -50,7 +50,7 @@ Open http://localhost:3001. The dashboard should show the API as "Online".
 ## Good to know before you start
 
 - The API needs Supabase for sign-in. To work on the database alone, run `pnpm docker:db` instead of Supabase.
-- The website and the API read different `.env` files. [Configuration](apps/docs/configuration.md) lists every setting and where it goes.
+- The website and the API read different `.env` files. [Configuration](apps/docs/configuration.md) lists the main settings and where each goes.
 - pnpm waits 24 hours before it installs a new package version, and it blocks install scripts that are not on a list. This guards against bad releases. Both settings are in `pnpm-workspace.yaml`.
 
 ## Guides
