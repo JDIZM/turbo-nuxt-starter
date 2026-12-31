@@ -23,17 +23,12 @@ export async function createDbAccount(account: NewAccount): Promise<string> {
   }
 
   const db = getDb()
-  const response = await db.insert(accounts).values(account).returning()
+  // Supabase returns the same user when someone signs up again before they confirm their email.
+  await db.insert(accounts).values(account).onConflictDoNothing({ target: accounts.uuid })
 
-  const result = response[0]
+  logger.info(`Created account with UUID: ${account.uuid}`)
 
-  if (!result) {
-    throw HttpErrors.InternalError("Unable to create account")
-  }
-
-  logger.info(`Created account with UUID: ${result.uuid}`)
-
-  return result.uuid
+  return account.uuid
 }
 
 /**

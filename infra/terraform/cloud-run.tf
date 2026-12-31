@@ -70,7 +70,9 @@ resource "google_cloud_run_v2_service" "api" {
         value = "info"
       }
 
-      # Cloud Run puts one proxy in front of the API. Add 1 for a load balancer.
+      # Cloud Run puts one proxy in front of the API. Behind a load balancer, use 2 and set the
+      # service's ingress to INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER. If the run.app address stays
+      # open, 2 lets its callers forge their address.
       env {
         name  = "TRUST_PROXY"
         value = "1"

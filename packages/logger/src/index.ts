@@ -55,6 +55,9 @@ export function createLogger(config: LoggerConfig = {}, destination?: Destinatio
         // The request logger writes every header.
         "req.headers.authorization",
         "req.headers.cookie",
+        "req.headers.apikey",
+        'req.headers["proxy-authorization"]',
+        'req.headers["x-serverless-authorization"]',
         'res.headers["set-cookie"]',
         ...redact,
       ],

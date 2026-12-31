@@ -206,8 +206,18 @@ After you change `packages/db-schema/src/schema.ts`, run `pnpm --filter db-schem
 and commit the new file in `packages/db-schema/drizzle/`. End every table with `.enableRLS()`: Supabase
 serves the public schema over its own API, and a test fails if a table has no row-level security.
 
-If you created the tables earlier with `migrate:push`, `migrate` stops because they already
-exist. On a local database, reset it first with `supabase db reset` or `pnpm docker:reset`.
+If you created the tables earlier with `migrate:push`, `migrate` stops because they already exist:
+
+- **Local database:** reset it, then run `migrate` again. Use `supabase db reset`, or
+  `pnpm docker:reset` followed by `pnpm docker:db`.
+- **Database with data to keep:** after `migrate` has stopped once, run this SQL. It turns on row-level
+  security and records the first migration as done. Then run `migrate` again.
+
+  ```sql
+  ALTER TABLE accounts ENABLE ROW LEVEL SECURITY;
+  INSERT INTO drizzle.__drizzle_migrations (hash, created_at)
+  VALUES ('0000_create_accounts', 1798707858389);
+  ```
 
 ### Seed Test Accounts (Optional)
 

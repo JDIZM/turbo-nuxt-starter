@@ -16,21 +16,27 @@ export const errorHandler = (
   res: Response,
   _next: NextFunction
 ): void => {
-  // Log the error for monitoring
-  logger.error({ err }, "Unhandled error")
+  // The body parser marks a client mistake (malformed JSON, a body too large) with expose and a 4xx
+  // status. Express gives a path it cannot decode a URIError with status 400.
+  const { status = 500, expose, type } = err as { status?: number; expose?: boolean; type?: string }
+  const isClientMistake =
+    !(err instanceof HttpError) && (expose || err instanceof URIError) && status < 500
+
+  if (isClientMistake) {
+    // Not the error itself: the body parser puts the raw request in it, passwords included.
+    logger.warn({ status, type }, "Invalid request")
+  } else {
+    logger.error({ err }, "Unhandled error")
+  }
 
   // Optional: Integrate with Sentry for error tracking
   // import * as Sentry from "@sentry/node"
-  // Sentry.captureException(err)
-
-  // The body parser marks a client mistake (malformed JSON, a body too large) with expose and a 4xx
-  // status. Express gives a path it cannot decode a URIError with status 400.
-  const { status = 500, expose } = err as { status?: number; expose?: boolean }
+  // if (!isClientMistake) Sentry.captureException(err)
 
   let httpError: HttpError
   if (err instanceof HttpError) {
     httpError = err
-  } else if ((expose || err instanceof URIError) && status < 500) {
+  } else if (isClientMistake) {
     httpError = new HttpError(
       status as HttpStatusCodeType,
       "Invalid request",

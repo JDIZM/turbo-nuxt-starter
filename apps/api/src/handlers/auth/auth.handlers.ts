@@ -45,15 +45,18 @@ export const signup = asyncHandler(async (req: Request, res: Response): Promise<
     return
   }
 
-  // Create account record in database using Supabase Auth user ID
-  const dbAccountId = await createDbAccount({
-    uuid: user.id, // Use Supabase Auth UUID
-    email,
-    fullName,
-  })
+  // For an email that is taken, Supabase returns a made-up user with no identities. Store nothing
+  // and reply as usual, so that nobody can find out who has an account.
+  if (user.identities?.length !== 0) {
+    await createDbAccount({
+      uuid: user.id, // Use Supabase Auth UUID
+      email: user.email ?? email,
+      fullName,
+    })
+  }
 
   const response = apiResponse.success(HttpStatusCode.CREATED, {
-    accountId: dbAccountId,
+    accountId: user.id,
     message: "Signup successful",
   })
 
