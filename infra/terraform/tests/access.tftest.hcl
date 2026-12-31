@@ -45,8 +45,12 @@ run "private_docs_admit_only_the_named_members" {
     error_message = "The sign-in page should be on."
   }
   assert {
-    condition     = keys(google_iap_web_cloud_run_service_iam_member.docs_reader) == ["domain:example.com"]
+    condition     = [for r in google_iap_web_cloud_run_service_iam_member.docs_reader : r.member] == ["domain:example.com"]
     error_message = "Only the named members should have access."
+  }
+  assert {
+    condition     = google_cloud_run_v2_service_iam_member.docs_iap[0].member == "serviceAccount:service-123456789@gcp-sa-iap.iam.gserviceaccount.com"
+    error_message = "Only the sign-in proxy should be able to call the private docs."
   }
 }
 
@@ -56,6 +60,25 @@ run "private_docs_refuse_everyone_as_a_member" {
     docs_allowed_members = ["allUsers"]
   }
   expect_failures = [var.docs_allowed_members]
+}
+
+run "private_docs_refuse_every_google_account_as_a_member" {
+  command = plan
+  variables {
+    docs_allowed_members = ["allAuthenticatedUsers"]
+  }
+  expect_failures = [var.docs_allowed_members]
+}
+
+run "only_the_named_repository_can_deploy" {
+  assert {
+    condition     = endswith(google_service_account_iam_member.github_actions_workload_identity.member, "/attribute.repository/someone/their-copy")
+    error_message = "Only workflows in the named repository should be able to deploy."
+  }
+  assert {
+    condition     = google_iam_workload_identity_pool_provider.github.attribute_condition == "assertion.repository_owner == 'someone'"
+    error_message = "Google should refuse tokens from other GitHub owners."
+  }
 }
 
 run "api_accepts_browser_calls_only_from_the_website" {

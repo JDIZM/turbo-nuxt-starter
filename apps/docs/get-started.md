@@ -4,7 +4,7 @@
 
 Install these tools:
 
-- [Node.js](https://nodejs.org/) 22 or newer
+- [Node.js](https://nodejs.org/) 22 or 24. Newer versions do not include `corepack`, so run `npm install -g corepack` first if you use one
 - [Docker](https://docs.docker.com/get-docker/), and start it
 - The [Supabase command line tool](https://supabase.com/docs/guides/local-development/cli/getting-started)
 

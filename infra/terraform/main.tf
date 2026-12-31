@@ -10,6 +10,8 @@ resource "google_project_service" "required_apis" {
     "artifactregistry.googleapis.com",
     "secretmanager.googleapis.com",
     "iam.googleapis.com",
+    "iamcredentials.googleapis.com", # GitHub sign-in
+    "sts.googleapis.com",            # GitHub sign-in
     "cloudresourcemanager.googleapis.com",
   ])
 

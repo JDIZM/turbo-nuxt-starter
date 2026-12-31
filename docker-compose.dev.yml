@@ -17,6 +17,9 @@ services:
       dockerfile: apps/api/Dockerfile.dev
       target: dev
     container_name: turbo-api-dev
+    # Docker Desktop adds this name by itself. Docker on Linux does not.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "${API_PORT:-3002}:3002"
     environment:

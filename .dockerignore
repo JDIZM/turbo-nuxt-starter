@@ -66,5 +66,8 @@ docker-compose*.yml
 # CI/CD
 .github
 
+# Terraform files can hold secrets, and no image needs them
+infra
+
 # Misc
 *.pem

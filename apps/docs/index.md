@@ -4,7 +4,7 @@ This is a monorepo starter: one repository that holds a Nuxt 4 website, an Expre
 
 - [Get started](./get-started) installs the project and opens the website.
 - [Docker](./docker) runs the apps in containers.
-- [Configuration](./configuration) lists every setting and the file it belongs in.
+- [Configuration](./configuration) lists the main settings and the file each belongs in.
 - [Deploy to Cloud Run](./deploy) puts the project on Google Cloud.
 
 ## What is in it
