@@ -1,9 +1,9 @@
-<img src="docs/logo.svg" alt="" width="96">
+<img src="apps/docs/public/logo.svg" alt="" width="96">
 
 # Turbo Nuxt Starter - Turborepo + Nuxt 4 + Vue 3 Monorepo
 
 This TypeScript workspace pairs Nuxt 4 and Vue 3 with Express, PostgreSQL and Supabase.
-It also includes Storybook, Vite and Docus.
+It also includes Storybook, Vite and a VitePress docs site.
 
 ```text
 Browser ──► Nuxt dashboard ──► Express API ──► PostgreSQL via Drizzle
@@ -19,7 +19,7 @@ The dashboard checks Express during server rendering. A retry runs in the browse
 ### Full-Stack Monorepo Architecture
 
 - **Turborepo** - Intelligent build system with caching and parallel execution
-- **Multiple Apps** - Nuxt 4 frontend, Express API, Storybook, and Docus documentation
+- **Multiple Apps** - Nuxt 4 frontend, Express API, Storybook, and a VitePress docs site
 - **Workspace Packages** - Shared UI components, type definitions, utilities, and database schemas
 - **pnpm 10** - Fast, disk-efficient package manager with built-in security features
 
@@ -51,7 +51,7 @@ The dashboard checks Express during server rendering. A retry runs in the browse
 
 ### Developer Experience
 
-- **Docus Documentation** - Beautiful docs site powered by Nuxt Content
+- **VitePress Docs** - Searchable docs site written in Markdown
 - **Hot Module Replacement** - Fast development with instant updates
 - **Shared TypeScript Configs** - Consistent tsconfig across all packages
 - **ESLint + Prettier** - Code quality and formatting enforcement
@@ -80,7 +80,7 @@ Leverages **Turborepo** for intelligent caching and parallel task execution. Sha
 
 ### 📚 Documentation-Driven
 
-Includes **Docus** (powered by Nuxt 4 + Nuxt Content) for beautiful, searchable documentation. Markdown-based content with Vue component support makes it easy to maintain comprehensive docs alongside your code.
+Includes a **VitePress** site with search. The pages are Markdown files in `apps/docs`, next to the code they describe.
 
 ### 🎨 Component Library Ready
 
@@ -175,7 +175,7 @@ This monorepo uses a **single root `.env` file** for all shared configuration.
     ┌─────────┴─────────┬──────────────┐
     │                   │              │
 ┌───▼──────┐    ┌──────▼───┐    ┌────▼─────┐
-│ apps/api │    │apps/nuxt │    │apps/docus│
+│ apps/api │    │apps/nuxt │    │apps/docs │
 │ .env     │    │ .env     │    │          │
 │ (OpenAPI)│    │ (Secrets)│    │  (none)  │
 └──────────┘    └──────────┘    └──────────┘
@@ -293,7 +293,7 @@ This Turborepo includes the following packages/apps:
 - **`vite`** - [Vite](https://vitejs.dev/) + Vue 3 application (port 3000)
 - **`nuxt`** - [Nuxt 4](https://nuxt.com/) frontend application (port 3001)
 - **`api`** - [Express API](https://expressjs.com/) server with TypeScript (port 3002)
-- **`docus`** - [Docus](https://docus.dev/) documentation site (port 3003)
+- **`docs`** - [VitePress](https://vitepress.dev/) documentation site (port 3003)
 - **`storybook`** - [Storybook](https://storybook.js.org/) for component development (port 6006)
 - **`ui`** - Shared Vue component library with Tailwind CSS
 - **`eslint-config-custom`** - ESLint configurations for different environments
@@ -327,7 +327,7 @@ This starts all applications on their configured ports:
 | Vite + Vue 3  | 3000 | http://localhost:3000 | -                    |
 | Nuxt Frontend | 3001 | http://localhost:3001 | NUXT_PORT            |
 | Express API   | 3002 | http://localhost:3002 | API_PORT             |
-| Docus Docs    | 3003 | http://localhost:3003 | DOCS_PORT            |
+| Docs          | 3003 | http://localhost:3003 | DOCS_PORT            |
 | Storybook     | 6006 | http://localhost:6006 | -                    |
 
 **Infrastructure Services:**
@@ -500,7 +500,7 @@ All applications have individual Dockerfiles with multi-stage builds:
 | **api**       | 3002  | `apps/api/Dockerfile`       | Express API server  |
 | **nuxt**      | 3001  | `apps/nuxt/Dockerfile`      | Nuxt SSR frontend   |
 | **vite**      | 3000  | `apps/vite/Dockerfile`      | Vite static app     |
-| **docus**     | 3003  | `apps/docus/Dockerfile`     | Documentation site  |
+| **docs**      | 3003  | `apps/docs/Dockerfile`      | Documentation site  |
 | **storybook** | 6006  | `apps/storybook/Dockerfile` | Component library   |
 | **postgres**  | 54322 | `postgres:16-alpine`        | PostgreSQL database |
 
@@ -529,7 +529,7 @@ All applications have individual Dockerfiles with multi-stage builds:
 - Vite: http://localhost:3000
 - Nuxt: http://localhost:3001
 - API: http://localhost:3002
-- Docus: http://localhost:3003
+- Docs: http://localhost:3003
 - Storybook: http://localhost:6006
 
 **OrbStack users** (automatic HTTPS domains):
@@ -538,7 +538,7 @@ If you're using OrbStack instead of Docker Desktop, containers are automatically
 - Vite: https://vite.turbo-nuxt-starter.orb.local
 - Nuxt: https://nuxt.turbo-nuxt-starter.orb.local
 - API: https://api.turbo-nuxt-starter.orb.local
-- Docus: https://docus.turbo-nuxt-starter.orb.local
+- Docs: https://docs.turbo-nuxt-starter.orb.local
 - Storybook: https://storybook.turbo-nuxt-starter.orb.local
 
 OrbStack provides automatic local DNS and SSL certificates for all running containers.
@@ -604,8 +604,7 @@ If you omit both settings, Compose derives them from the host ports.
 
 Inside Compose, Nuxt uses `NUXT_API_BASE` (default `http://api:3002`) for server requests.
 If you use another API, configure both addresses to reach the same service.
-Dashboard links follow `DOCS_PORT` and `STORYBOOK_PORT`. Development Compose also
-accepts the older `DOCUS_PORT` setting, which takes precedence over `DOCS_PORT`.
+Dashboard links follow `DOCS_PORT` and `STORYBOOK_PORT`.
 The production Express server offers `/health` and disables Swagger.
 Run `node --test scripts/compose-ports.test.mjs` to check the mappings with Docker Compose.
 
@@ -782,10 +781,8 @@ npx turbo link
 
 ### TypeScript Configuration Generation
 
-Nuxt and Docus generate their TypeScript configurations at prepare time:
-
-- `apps/nuxt/.nuxt/tsconfig.json` - Generated by `nuxt prepare`
-- `apps/docus/.nuxt/tsconfig.json` - Generated by `nuxt prepare --extends docus`
+Nuxt generates its TypeScript configuration at prepare time: `nuxt prepare` creates
+`apps/nuxt/.nuxt/tsconfig.json`.
 
 **Local Development:**
 
@@ -822,9 +819,6 @@ jobs:
       # Install dependencies (skip postinstall for speed)
       - run: pnpm install --frozen-lockfile --ignore-scripts
 
-      # Rebuild native modules
-      - run: pnpm rebuild better-sqlite3
-
       # Generate TypeScript configs for Nuxt
       - run: turbo prepare
 
@@ -845,7 +839,6 @@ turbo prepare
 
 # Or for a specific app
 pnpm --filter nuxt prepare
-pnpm --filter docus prepare
 ```
 
 ## Useful Links
@@ -879,50 +872,13 @@ pnpm typecheck
 
 This is especially common in CI/CD environments when using `pnpm install --ignore-scripts`. See the [CI/CD Setup](#cicd-setup) section for more details.
 
-### better-sqlite3 Bindings Error
-
-If you encounter an error like `Could not locate the bindings file` when running the Docus app, it means the native module `better-sqlite3` needs to be rebuilt for your system.
-
-**Error example:**
-
-```
-Error: Could not locate the bindings file. Tried:
-→ /path/to/node_modules/better-sqlite3/build/better_sqlite3.node
-```
-
-**Solution:**
-
-```bash
-# Rebuild the native module
-pnpm rebuild better-sqlite3
-```
-
-This is required because `better-sqlite3` is a native Node.js addon that must be compiled for your specific:
-
-- Node.js version (e.g., Node 22.17.0)
-- Operating system (macOS, Linux, Windows)
-- CPU architecture (arm64, x64)
-
-The rebuild command will compile the module correctly for your environment.
-
 ## Deployment
 
-The Cloud Run configuration targets Express, Nuxt and Docus. This is a deployment
+The Cloud Run configuration targets Express, Nuxt and the docs site. This is a deployment
 guide for a project you control. A hosted deployment has not been verified here.
 
-1. Follow the [infrastructure guide](infra/README.md) for authentication and state setup.
-   Create your own state bucket and pass its name to `terraform init`, as the guide shows.
-   Check the project, region and repository name.
-2. The [registry](infra/terraform/main.tf) must exist before the first image push.
-   On a new project, initialise Terraform in `infra/terraform` and review a bootstrap plan
-   for `google_artifact_registry_repository.containers` and its API dependencies.
-   Provision those resources before the image steps in the guide.
-3. From the repository root, build and push all three images using the guide.
-   Review the full Terraform plan before applying it. Configure the database and
-   Supabase settings and check the deployed API at `/health` before connecting Nuxt.
-4. Add the workflow secrets and the variable below before using GitHub Actions. The
-   [deployment workflow](.github/workflows/deploy.yml) can then deploy changed services
-   on pushes to main or selected services on manual dispatch.
+Follow [Deploy to Cloud Run](apps/docs/deploy.md) from its first step. The order matters on a new project.
+The docs site can stay public, or ask visitors to sign in with Google.
 
 ### Monthly cost
 
@@ -947,27 +903,6 @@ No monthly hosted bill has been measured for this starter.
 - **ci.yml** - Runs on all PRs: lint, typecheck, test, build
 - **deploy.yml** - Runs on main: build images, deploy to Cloud Run. Skipped until you set the `GCP_PROJECT_ID` variable
 
-### GitHub Settings Required
-
-Add these under Settings → Secrets and variables → Actions. Add the secrets first: the variable turns deployment on.
-
-| Secret                           | Description             |
-| -------------------------------- | ----------------------- |
-| `GCP_REGION`                     | e.g., `europe-west1`    |
-| `GCP_WORKLOAD_IDENTITY_PROVIDER` | From `terraform output` |
-| `GCP_SERVICE_ACCOUNT`            | From `terraform output` |
-
-| Variable         | Description         |
-| ---------------- | ------------------- |
-| `GCP_PROJECT_ID` | Your GCP project ID |
-
-### Documentation
-
-Full deployment documentation is available at:
-
-- **Docus Site**: Run `pnpm --filter docus dev` and visit http://localhost:3003/deployment
-- **Infrastructure README**: `infra/README.md`
-
 ## Security Features (pnpm 10)
 
 This starter uses **pnpm 10** with enhanced security features to protect against supply chain attacks.
@@ -980,7 +915,6 @@ Only explicitly allowed packages can run lifecycle scripts, configured in `pnpm-
 
 ```yaml
 onlyBuiltDependencies:
-  - better-sqlite3 # Native module requiring compilation
   - esbuild # Build tool needing platform binaries
 ```
 

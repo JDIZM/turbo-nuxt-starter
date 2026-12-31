@@ -17,6 +17,9 @@ services:
       dockerfile: apps/api/Dockerfile.dev
       target: dev
     container_name: turbo-api-dev
+    # Docker Desktop adds this name by itself. Docker on Linux does not.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "${API_PORT:-3002}:3002"
     environment:
@@ -50,7 +53,7 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=3001
-      - NUXT_PUBLIC_DOCS_URL=http://localhost:${DOCUS_PORT:-${DOCS_PORT:-3003}}
+      - NUXT_PUBLIC_DOCS_URL=http://localhost:${DOCS_PORT:-3003}
       - NUXT_PUBLIC_STORYBOOK_URL=http://localhost:${STORYBOOK_PORT:-6006}
       - NUXT_API_BASE=${NUXT_API_BASE:-http://api:3002}
       - NUXT_PUBLIC_API_BASE=${NUXT_PUBLIC_API_BASE:-http://localhost:${API_PORT:-3002}}
@@ -64,22 +67,22 @@ services:
     networks:
       - dev-network
 
-  # Docus Documentation Site (Development with HMR)
-  docus:
+  # Docs Site (Development with HMR)
+  docs:
     build:
       context: .
-      dockerfile: apps/docus/Dockerfile.dev
+      dockerfile: apps/docs/Dockerfile.dev
       target: dev
-    container_name: turbo-docus-dev
+    container_name: turbo-docs-dev
     ports:
-      - "${DOCUS_PORT:-${DOCS_PORT:-3003}}:3003"
+      - "${DOCS_PORT:-3003}:3003"
     environment:
       - NODE_ENV=development
       - PORT=3003
     volumes:
-      - ./apps/docus:/app/apps/docus:ro
-      - /app/apps/docus/node_modules
-      - /app/apps/docus/.nuxt
+      # VitePress writes a temporary file next to its config, so this folder is not read-only
+      - ./apps/docs:/app/apps/docs
+      - /app/apps/docs/node_modules
     networks:
       - dev-network
 

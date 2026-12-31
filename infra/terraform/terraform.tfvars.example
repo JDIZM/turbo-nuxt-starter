@@ -1,36 +1,29 @@
-# GCP Project Configuration
-# Copy this file to terraform.tfvars and fill in your values
-# terraform.tfvars is gitignored to prevent exposing secrets
+# Copy this file to terraform.tfvars and fill in your values.
+# Git ignores terraform.tfvars, because it holds secrets.
 
 project_id = "your-gcp-project-id"
 region     = "europe-west1"
-environment = "production"
 
-# Service names (optional - these have sensible defaults)
-# repository_name   = "turbo-repo"
-# api_service_name  = "turbo-api"
-# nuxt_service_name = "turbo-nuxt"
-# docus_service_name = "turbo-docus"
+# The GitHub repository that may deploy to this project
+github_owner = "your-github-name"
+github_repo  = "your-repository"
 
-# Resource limits (optional)
-# api_cpu    = "1"
-# api_memory = "512Mi"
-# nuxt_cpu   = "1"
-# nuxt_memory = "512Mi"
+# Terraform stores these in Secret Manager. Its state file also holds a copy, so keep the state bucket private.
+database_url      = "postgresql://user:pass@host:5432/db"
+supabase_url      = "https://your-project.supabase.co"
+supabase_anon_key = "your-publishable-or-anon-key"
 
-# Scaling configuration
-# min_instances = 0  # Set to 1 for always-on
-# max_instances = 10
+# Private docs (optional). Leave this out to make the docs public.
+# docs_allowed_members = ["user:sam@example.com", "domain:example.com"]
 
-# Custom domains (optional - leave empty to use Cloud Run URLs)
+# Custom domains (optional). Leave these out to use the Cloud Run addresses.
 # api_domain  = "api.example.com"
 # nuxt_domain = "app.example.com"
 
-# GitHub configuration (for Workload Identity Federation)
-# github_owner = "JDIZM"
-# github_repo  = "turbo-nuxt-starter"
-
-# Secrets - provide these or set them manually in Secret Manager
-# database_url        = "postgresql://user:pass@host:5432/db"
-# supabase_url        = "https://your-project.supabase.co"
-# supabase_anon_key   = "your-anon-key"
+# Size (optional)
+# api_cpu       = "1"
+# api_memory    = "512Mi"
+# nuxt_cpu      = "1"
+# nuxt_memory   = "512Mi"
+# min_instances = 0 # Set to 1 to keep one copy of the API and website always on
+# max_instances = 10

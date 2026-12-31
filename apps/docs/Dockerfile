@@ -15,7 +15,7 @@ WORKDIR /app
 COPY . .
 
 # Generate a partial monorepo with a pruned lockfile for a target workspace
-RUN pnpx turbo prune docus --docker
+RUN pnpx turbo prune docs --docker
 
 # Installer stage
 FROM base AS installer
@@ -29,16 +29,12 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 COPY --from=builder /app/out/full/ .
 
-RUN pnpx turbo build --filter=docus
+RUN pnpx turbo build --filter=docs
 
 # Production runner with nginx
 FROM nginx:alpine AS runner
 
-# Copy built static files
-COPY --from=installer /app/apps/docus/.output/public /usr/share/nginx/html
-
-# Copy custom nginx config if needed
-# COPY apps/docus/nginx.conf /etc/nginx/nginx.conf
+COPY --from=installer /app/apps/docs/dist /usr/share/nginx/html
 
 EXPOSE 80
 

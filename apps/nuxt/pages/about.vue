@@ -90,8 +90,8 @@ useHead({
             formatting
           </p>
           <p>
-            <strong class="text-gray-900">Documentation</strong> - Docus-powered docs site with
-            deployment guides
+            <strong class="text-gray-900">Documentation</strong> - VitePress docs site with a
+            deployment guide
           </p>
         </div>
       </Card>

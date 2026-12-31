@@ -8,6 +8,9 @@ services:
       args:
         NODE_ENV: production
     container_name: turbo-api-prod
+    # Docker Desktop adds this name by itself. Docker on Linux does not.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "${API_PORT:-3002}:3002"
     environment:
@@ -65,13 +68,13 @@ services:
     networks:
       - app-network
 
-  # Docus Documentation
-  docus:
+  # Docs Site
+  docs:
     build:
       context: .
-      dockerfile: apps/docus/Dockerfile
+      dockerfile: apps/docs/Dockerfile
       target: runner
-    container_name: turbo-docus-prod
+    container_name: turbo-docs-prod
     ports:
       - "${DOCS_PORT:-3003}:80"
     restart: unless-stopped

@@ -9,12 +9,6 @@ variable "region" {
   default     = "europe-west1"
 }
 
-variable "environment" {
-  description = "Environment name (e.g., production, staging)"
-  type        = string
-  default     = "production"
-}
-
 variable "repository_name" {
   description = "Artifact Registry repository name"
   type        = string
@@ -34,10 +28,21 @@ variable "nuxt_service_name" {
   default     = "turbo-nuxt"
 }
 
-variable "docus_service_name" {
-  description = "Name for the Docus Cloud Run service"
+variable "docs_service_name" {
+  description = "Name for the docs Cloud Run service"
   type        = string
-  default     = "turbo-docus"
+  default     = "turbo-docs"
+}
+
+variable "docs_allowed_members" {
+  description = "Who can read the docs site, for example [\"user:sam@example.com\", \"domain:example.com\"]. Empty means public"
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for m in var.docs_allowed_members : can(regex("^(user|group|domain|serviceAccount):.+$", m))])
+    error_message = "Start each member with user:, group:, domain: or serviceAccount:."
+  }
 }
 
 # Resource limits
@@ -96,31 +101,41 @@ variable "database_url" {
   description = "PostgreSQL connection string (stored in Secret Manager)"
   type        = string
   sensitive   = true
-  default     = ""
+
+  validation {
+    condition     = var.database_url != ""
+    error_message = "Set database_url. The API cannot start without it."
+  }
 }
 
 variable "supabase_url" {
   description = "Supabase project URL"
   type        = string
-  default     = ""
+
+  validation {
+    condition     = var.supabase_url != ""
+    error_message = "Set supabase_url. The API cannot start without it."
+  }
 }
 
 variable "supabase_anon_key" {
-  description = "Supabase anonymous key"
+  description = "Supabase publishable key, or the older anon key"
   type        = string
   sensitive   = true
-  default     = ""
+
+  validation {
+    condition     = var.supabase_anon_key != ""
+    error_message = "Set supabase_anon_key. The API cannot start without it."
+  }
 }
 
 # GitHub configuration
 variable "github_owner" {
-  description = "GitHub repository owner (user or organization)"
+  description = "GitHub owner (user or organization) whose workflows may deploy to this project"
   type        = string
-  default     = "JDIZM"
 }
 
 variable "github_repo" {
-  description = "GitHub repository name"
+  description = "GitHub repository whose workflows may deploy to this project"
   type        = string
-  default     = "turbo-nuxt-starter"
 }
