@@ -42,7 +42,7 @@ packages/
 - **ESLint 9 flat config** — import from `eslint-config-custom`; use `^9.0.0` range everywhere
 - **Prettier 3** — config at `.prettierrc.json` (no semi, double quotes, `trailingComma: "es5"`,
   100-col, Tailwind plugin)
-- **Vitest 3** for unit tests (`test:unit`)
+- **Vitest 4** for unit tests (`test:unit`)
 - **TypeScript 5.x strict** via `packages/tsconfig`
 
 ## Common Commands
