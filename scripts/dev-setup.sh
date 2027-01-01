@@ -40,7 +40,7 @@ const ok =
   major >= 26
 process.exit(ok ? 0 : 1)
 '; then
-    echo "❌ Node.js 22.22.3 or later, 24.15 or later, or 26 is required. Current version: $(node -v)"
+    echo "❌ Node.js 22.22.3 or later, 24.15 or later, or 26 or later is required. Current version: $(node -v)"
     exit 1
 fi
 echo "✅ Node.js version $(node -v) meets requirements"

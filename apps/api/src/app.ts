@@ -20,7 +20,16 @@ export const app = express()
 app.set("trust proxy", config.trustProxy || false)
 
 // Security middleware
-app.use(helmet())
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        // Safari also applies this to http://localhost, which leaves /docs blank. null removes it.
+        upgradeInsecureRequests: config.env === "production" ? [] : null,
+      },
+    },
+  })
+)
 
 // Cookie parser middleware
 app.use(cookieParser())

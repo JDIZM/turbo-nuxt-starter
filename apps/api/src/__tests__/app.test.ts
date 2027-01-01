@@ -66,11 +66,12 @@ vi.mock("@supabase/supabase-js", () => ({
 }))
 
 /** Each call starts a new app, so its rate limits start at zero. */
-async function startApp(env: { TRUST_PROXY?: string } = {}) {
+async function startApp(env: { NODE_ENV?: string; TRUST_PROXY?: string } = {}) {
   vi.resetModules()
   vi.stubEnv("SUPABASE_URL", "http://localhost:54321")
   vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "publishable-key")
   vi.stubEnv("TRUST_PROXY", env.TRUST_PROXY ?? "")
+  vi.stubEnv("NODE_ENV", env.NODE_ENV ?? "test")
   const { app } = await import("../app.ts")
   return app
 }
@@ -264,6 +265,26 @@ describe("secrets", () => {
     await signInFrom(app, "203.0.113.1")
 
     expect(new Set(signInClients).size).toBe(2)
+  })
+})
+
+describe("security headers", () => {
+  it("given development, when the docs page loads over http, then the browser is not told to use https", async () => {
+    const app = await startApp({ NODE_ENV: "development" })
+
+    const response = await request(app).get("/docs/").expect(200)
+
+    const policy = response.headers["content-security-policy"]
+    expect(policy).toContain("default-src 'self'")
+    expect(policy).not.toContain("upgrade-insecure-requests")
+  })
+
+  it("given production, when the API replies, then the browser is told to use https", async () => {
+    const app = await startApp({ NODE_ENV: "production" })
+
+    const response = await request(app).get("/health").expect(200)
+
+    expect(response.headers["content-security-policy"]).toContain("upgrade-insecure-requests")
   })
 })
 
