@@ -31,10 +31,16 @@ if ! docker info &> /dev/null; then
 fi
 echo "✅ Docker is running"
 
-# Check Node version
-NODE_VERSION=$(node -v | cut -d'v' -f2 | cut -d'.' -f1)
-if [ "$NODE_VERSION" -lt 22 ]; then
-    echo "❌ Node.js version 22+ is required. Current version: $(node -v)"
+# Check Node version. Keep this the same as engines.node in package.json.
+if ! node -e '
+const [major, minor, patch] = process.versions.node.split(".").map(Number)
+const ok =
+  (major === 22 && (minor > 22 || (minor === 22 && patch >= 3))) ||
+  (major === 24 && minor >= 15) ||
+  major >= 26
+process.exit(ok ? 0 : 1)
+'; then
+    echo "❌ Node.js 22.22.3 or later, 24.15 or later, or 26 is required. Current version: $(node -v)"
     exit 1
 fi
 echo "✅ Node.js version $(node -v) meets requirements"

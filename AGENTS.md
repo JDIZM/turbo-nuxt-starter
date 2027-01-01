@@ -37,7 +37,7 @@ packages/
 ## Tooling Baselines
 
 - **pnpm 10.17.1** (pinned via `packageManager` field; enable with `corepack enable`)
-- **Node >=22** — all `engines` fields must match root
+- **Node 22.22.3+, 24.15+ or 26+** — Nuxt sets these minimums; all `engines` fields must match root
 - **Turborepo 2** — pipeline in `turbo.json`
 - **ESLint 9 flat config** — import from `eslint-config-custom`; use `^9.0.0` range everywhere
 - **Prettier 3** — config at `.prettierrc.json` (no semi, double quotes, `trailingComma: "es5"`,
@@ -77,7 +77,7 @@ pnpm studio            # drizzle-kit studio
 ### Adding a new app
 
 1. Scaffold under `apps/<name>/` with its own `package.json`, `tsconfig.json`, `eslint.config.js`.
-2. Set `"engines": { "node": ">=22" }` and add `"name"` matching the directory.
+2. Set `"engines": { "node": "^22.22.3 || ^24.15.0 || >=26.0.0" }` and add `"name"` matching the directory.
 3. Extend a preset from `packages/eslint-config-custom` (e.g. `eslint-config-custom/nuxt`).
 4. Extend the appropriate config from `packages/tsconfig`.
 5. Reference workspace packages as `"<name>": "workspace:*"`.
@@ -111,7 +111,7 @@ pnpm studio            # drizzle-kit studio
 
 - **Do not** add `vue-router` explicitly to the Nuxt app — Nuxt ships it.
 - **Do not** pin Storybook deps to alpha versions; use stable `^9.1.x`.
-- Where a `package.json` sets `engines.node`, keep it at `>=22` to match the root.
+- Where a `package.json` sets `engines.node`, keep it the same as the root.
 - `minimumReleaseAge: 1440` in `pnpm-workspace.yaml` blocks sub-24h-old releases — expected.
 - `onlyBuiltDependencies` gates which packages can run install scripts (pnpm 10 supply-chain
   hardening). Add to this list, never disable globally.

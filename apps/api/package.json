@@ -21,7 +21,7 @@
     "cors": "^2.8.5",
     "db-schema": "workspace:*",
     "dotenv": "^16.0.0",
-    "drizzle-orm": "^0.44.0",
+    "drizzle-orm": "^0.45.2",
     "express": "^4.18.0",
     "express-rate-limit": "^8.7.6",
     "helmet": "^7.0.0",

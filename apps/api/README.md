@@ -15,7 +15,7 @@ A modern Express.js API server with TypeScript support, built as part of the Tur
 
 ### Prerequisites
 
-- Node.js 22
+- Node.js 22 (22.22.3 or later) or 24 (24.15 or later)
 - pnpm (recommended package manager)
 
 ### Development

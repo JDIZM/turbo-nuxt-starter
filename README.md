@@ -23,7 +23,7 @@ It is for developers who want a working example of a TypeScript monorepo with Vu
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org/) 22 or 24, [Docker](https://docs.docker.com/get-docker/) and the [Supabase command line tool](https://supabase.com/docs/guides/local-development/cli/getting-started). You do not need a Supabase account.
+You need [Node.js](https://nodejs.org/) 22 (22.22.3 or later) or 24 (24.15 or later), [Docker](https://docs.docker.com/get-docker/) and the [Supabase command line tool](https://supabase.com/docs/guides/local-development/cli/getting-started). You do not need a Supabase account.
 
 1. Get the code. Then install it and start Supabase:
 
